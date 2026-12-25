@@ -1,0 +1,351 @@
+"use strict";
+/* Envol — application : carte des chapitres, fiches de cours, exercices, calcul du jour, colle blanche,
+   problèmes et carnet. Tout est dans le navigateur : aucun compte, aucune donnée transmise. */
+
+const CLE = "envol.v1";
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const jourDe = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const aujourdhui = () => jourDe(), plusJours = n => { const d = new Date(); d.setDate(d.getDate() + n); return jourDe(d); };
+const dateFr = j => { const [, m, d] = j.split("-"); return `${+d} ${["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"][m - 1]}`; };
+const graine = () => (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
+const pluriel = (n, m, p) => `${n} ${n > 1 ? p || m + "s" : m}`;
+
+/* ---------- État ---------- */
+const etatVide = () => ({ v: 1, filiere: "pcsi", theme: "auto", f: {}, calcul: {}, colles: [], pb: {} });
+function charger() { try { return Object.assign(etatVide(), JSON.parse(localStorage.getItem(CLE) || "{}")); } catch (e) { return etatVide(); } }
+let S = charger();
+function sauver() { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) { /* stockage indisponible : la progression reste en mémoire */ } majPastille(); }
+const mpsi = () => S.filiere === "mpsi", visible = x => !x.mpsi || mpsi();
+
+/* ---------- Contenu ---------- */
+const FICHES = COURS_SUITES, fiche = id => FICHES.find(f => f.id === id);
+/* Chapitres dans l'ordre du programme ; x et y : position sur la carte (1440 × 720). fiches : chapitre ouvert. */
+const CHAPITRES = [
+  { id: "raisonnement", nom: "Raisonnement et ensembles", dom: "base", s: 1, x: 165, y: 610 },
+  { id: "calcul", nom: "Calcul algébrique, trigonométrie", dom: "base", s: 1, x: 290, y: 650 },
+  { id: "complexes", nom: "Nombres complexes", dom: "algebre", s: 1, x: 420, y: 475 },
+  { id: "techniques", nom: "Dérivées, primitives, équations différentielles", dom: "analyse", s: 1, x: 430, y: 590 },
+  { id: "suites", nom: "Nombres réels et suites", dom: "analyse", s: 1, x: 575, y: 525, fiches: FICHES.map(f => f.id) },
+  { id: "fonctions", nom: "Limites, continuité, dérivabilité", dom: "analyse", s: 1, x: 730, y: 455 },
+  { id: "arithmetique", nom: "Arithmétique", dom: "algebre", s: 1, x: 740, y: 305, mpsi: true },
+  { id: "structures", nom: "Structures algébriques", dom: "algebre", s: 1, x: 890, y: 225, mpsi: true },
+  { id: "matrices", nom: "Matrices et systèmes", dom: "lineaire", s: 1, x: 590, y: 645 },
+  { id: "polynomes", nom: "Polynômes", dom: "algebre", s: 1, x: 575, y: 395 },
+  { id: "asymptotique", nom: "Analyse asymptotique", dom: "analyse", s: 2, x: 880, y: 380 },
+  { id: "espaces", nom: "Espaces vectoriels", dom: "lineaire", s: 2, x: 780, y: 580 },
+  { id: "determinants", nom: "Déterminants", dom: "lineaire", s: 2, x: 945, y: 505 },
+  { id: "integration", nom: "Intégration", dom: "analyse", s: 2, x: 1015, y: 305 },
+  { id: "denombrement", nom: "Dénombrement", dom: "proba", s: 2, x: 960, y: 645 },
+  { id: "probabilites", nom: "Probabilités", dom: "proba", s: 2, x: 1150, y: 560 },
+  { id: "prehilbertiens", nom: "Espaces préhilbertiens", dom: "lineaire", s: 2, x: 1130, y: 415 },
+  { id: "series", nom: "Séries", dom: "analyse", s: 2, x: 1160, y: 225 },
+  { id: "deux-variables", nom: "Fonctions de deux variables", dom: "analyse", s: 2, x: 1300, y: 145 }
+];
+const NOM_DOM = { analyse: "Analyse", algebre: "Algèbre", lineaire: "Algèbre linéaire", proba: "Probabilités" };
+
+/* ---------- Progression : cinq niveaux et révisions espacées ---------- */
+const DELAIS = { 3: 2, 4: 7, 5: 21 };
+const suivi = id => S.f[id] || (S.f[id] = {});
+const niveauF = id => (S.f[id] && S.f[id].b) || 0;
+function statut(id) { const s = S.f[id]; return !s ? "alire" : s.b >= 5 ? "consolidee" : s.b >= 3 ? "acquise" : s.lue || s.n ? "encours" : "alire"; }
+const NOM_STATUT = { alire: "À lire", encours: "En cours", acquise: "Acquise", consolidee: "Consolidée" };
+const aReviser = id => { const s = S.f[id]; return !!(s && s.b >= 3 && s.next && s.next <= aujourdhui()); };
+const dues = () => FICHES.map(f => f.id).filter(aReviser);
+function noter(id, qualite) {
+  const s = suivi(id), b = s.b || 0; s.n = (s.n || 0) + 1; if (qualite !== "echec") s.ok = (s.ok || 0) + 1;
+  if (qualite === "franc") {
+    if (b < 3) { s.b = b + 1; if (s.b === 3) s.next = plusJours(DELAIS[3]); }
+    else if (aReviser(id)) { s.b = Math.min(5, b + 1); s.next = plusJours(b === 5 ? 30 : DELAIS[s.b]); }
+  } else if (qualite === "aide") { s.b = b; if (b >= 3 && aReviser(id)) s.next = plusJours(1); }
+  else if (b >= 3) { s.b = 2; s.next = null; } else s.b = Math.max(0, b - 1);
+  sauver(); return { avant: b, apres: s.b };
+}
+function majPastille() { const p = $("#pastille"); if (!p) return; const n = dues().length; p.hidden = !n; p.textContent = n || ""; p.title = n ? pluriel(n, "révision") + " à faire" : ""; }
+const jauge = id => `<span class="jauge" role="img" aria-label="Niveau ${niveauF(id)} sur 5">${[1, 2, 3, 4, 5].map(i => `<i class="${niveauF(id) >= i ? "plein" : ""}"></i>`).join("")}</span>`;
+
+/* ---------- Morceaux d'interface ---------- */
+const triangle = `<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 2.5 24 22H2Z"/></svg>`;
+const etatChap = c => !c.fiches ? "ferme" : c.fiches.every(id => niveauF(id) >= 3) ? "acquis" : "ouvert";
+/* Chemin lissé qui passe par les sommets d'un domaine. */
+function chemin(pts) {
+  let d = `M${pts[0]}`;
+  for (let i = 0; i < pts.length - 1; i++) { const a = pts[i - 1] || pts[i], b = pts[i], c = pts[i + 1], e = pts[i + 2] || c; d += `C${(b[0] + (c[0] - a[0]) / 6).toFixed(0)} ${(b[1] + (c[1] - a[1]) / 6).toFixed(0)} ${(c[0] - (e[0] - b[0]) / 6).toFixed(0)} ${(c[1] - (e[1] - b[1]) / 6).toFixed(0)} ${c[0]} ${c[1]}`; }
+  return d;
+}
+function carte() {
+  const l = CHAPITRES.filter(visible), pts = d => l.filter(c => c.dom === d).map(c => [c.x, c.y]).sort((a, b) => a[0] - b[0]), R = [165, 610], K = [290, 650];
+  const traces = [["base", [[40, 672], R, K]], ["analyse", [K, ...pts("analyse")]], ["algebre", [R, ...pts("algebre")]], ["lineaire", [K, [430, 684], ...pts("lineaire")]], ["proba", [[800, 678], ...pts("proba")]]];
+  return `<div class="massif"><svg viewBox="0 0 1440 720" preserveAspectRatio="none" aria-hidden="true">
+    <path class="r1" d="M0 640C180 560 260 520 420 420C560 330 640 240 800 180C980 110 1090 20 1160 0L1440 0V720H0Z"/><path class="r2" d="M170 720C330 650 420 600 560 500C700 400 790 330 930 270C1090 200 1180 90 1260 0H1440V720Z"/><path class="r3" d="M520 720C660 660 760 590 880 500C1010 400 1110 340 1230 260C1330 190 1390 110 1440 40V720Z"/><path class="r4" d="M900 720C1010 650 1090 580 1190 490C1290 400 1370 330 1440 250V720Z"/>
+    <g class="courbes"><path d="M60 660C220 585 330 540 480 440C620 345 700 270 850 215C1010 155 1120 50 1200 0"/><path d="M290 720C440 640 540 580 660 490C800 385 880 340 1020 270C1160 195 1270 95 1340 0"/><path d="M400 720C560 645 650 585 770 495C900 395 1000 345 1130 265C1260 180 1350 80 1410 0"/><path d="M660 720C790 650 880 585 990 495C1110 395 1210 330 1320 250C1380 205 1420 165 1440 140"/><path d="M780 720C900 650 980 585 1090 495C1200 400 1290 335 1440 190"/><path d="M1040 720C1140 650 1230 570 1310 490C1360 440 1400 400 1440 370"/></g>
+    ${traces.map(([d, p]) => `<path class="chemin d-${d}" d="${chemin(p)}"/>`).join("")}</svg>
+    ${l.map(c => { const e = etatChap(c), st = `class="sommet ${e} d-${c.dom}" style="left:${c.x / 14.4}%;top:${c.y / 7.2}%"`; return c.fiches ? `<a ${st} href="#/fiches">${triangle}<span>${c.nom}</span></a>` : `<div ${st}>${triangle}<span>${c.nom}</span></div>`; }).join("")}
+    <p class="repere-carte" style="left:1.6%;bottom:.8%">Terminale</p><p class="repere-carte" style="right:2%;top:6%">Vers la deuxième année</p></div>
+  <div class="legende">${Object.entries(NOM_DOM).map(([d, n]) => `<span class="d-${d}"><i></i>${n}</span>`).join("")}<p>Triangle doré : chapitre ouvert. Vide : en préparation. Plein : acquis.</p></div>
+  <div class="sentier">${[1, 2].map(s => `<h2>${s === 1 ? "Premier semestre" : "Second semestre"}</h2><ol>${l.filter(c => c.s === s).map(c => { const e = etatChap(c); return `<li class="d-${c.dom} ${e}">${triangle}${c.fiches ? `<a href="#/fiches">${c.nom}</a>` : `<span>${c.nom}</span>`}</li>`; }).join("")}</ol>`).join("")}<p class="doux">Triangle doré : chapitre ouvert. Vide : en préparation.</p></div>`;
+}
+/* Petits dessins des cartes de fiches. */
+const VIGNETTES = (() => {
+  const p = (n, f) => Array.from({ length: n }, (_, k) => f(k + 1)).join("");
+  return {
+    borne: `<path class="t" d="M14 58H206"/><path class="b" d="M40 58H150M40 46V70"/><path class="m" d="M150 30V86"/>`,
+    limite: `<path class="t" d="M14 55H206"/><path class="b pt" d="${p(14, n => `M${14 + n * 13.4} ${(55 - 42 * (n % 2 ? -1 : 1) / n).toFixed(1)}h.1`)}"/><path class="m" stroke-dasharray="5 6" d="M14 43H206M14 67H206"/>`,
+    adjacentes: `<path class="t" d="M14 55H206"/><path class="b pt" d="${p(12, n => `M${14 + n * 15} ${(55 + 44 / n).toFixed(1)}h.1`)}"/><path class="m pt" d="${p(12, n => `M${14 + n * 15} ${(55 - 40 / n).toFixed(1)}h.1`)}"/>`,
+    extraites: `<path class="t" d="M14 28H206M14 82H206"/><path class="b pt" d="${p(6, n => `M${n * 30} 28h.1`)}"/><path class="m pt" d="${p(6, n => `M${n * 30 + 15} 82h.1`)}"/>`,
+    lineaire: `<path class="t" d="M14 58H206"/><path class="b" d="M14 14${p(48, n => `L${14 + n * 4} ${(58 - 44 * .955 ** n * Math.cos(n * .42)).toFixed(1)}`)}"/>`,
+    recurrentes: `<path class="t" d="M20 104 170 6M20 104H206"/><path class="b" d="M20 92C60 52 110 36 204 28"/><path class="m" d="M36 104V77H61V54H97V42H115V37"/>`
+  };
+})();
+const carteFiche = f => `<li><a class="vignette st-${statut(f.id)}" href="#/fiche/${f.id}"><span class="vig-tete"><b>${f.num}</b><span>${NOM_STATUT[statut(f.id)]}</span></span><svg viewBox="0 0 220 110" aria-hidden="true">${VIGNETTES[f.vignette]}</svg><span class="vig-nom">${rendre(f.titre)}</span></a></li>`;
+const listeFiches = () => `<h2 class="titre-chap">Chapitre 5. Nombres réels et suites</h2><ul class="fiches">${FICHES.map(carteFiche).join("")}</ul>`;
+function etapeSuivante() {
+  const d = dues(); if (d.length) return { lien: "#/revision", txt: `Réviser : ${pluriel(d.length, "fiche")}` };
+  const f = FICHES.find(x => statut(x.id) === "encours") || FICHES.find(x => statut(x.id) === "alire");
+  if (!f) return { lien: "#/colle", txt: "Passer une colle blanche" };
+  const deja = Object.keys(S.f).length; return { lien: `#/fiche/${f.id}`, txt: `${statut(f.id) === "encours" ? "Reprendre" : deja ? "Continuer" : "Commencer"} : ${f.court.toLowerCase()}` };
+}
+
+/* ---------- Pages ---------- */
+const V = {};
+V.accueil = z => {
+  const e = etapeSuivante();
+  z.innerHTML = `<section class="releve"><div class="releve-texte"><h1>Après le tremplin, l'envol</h1>
+    <p>Les maths de première année de prépa : une fiche par notion, des exercices qui répondent à tes erreurs, et une carte pour voir ce qui mène à quoi.</p>
+    <div class="actions"><a class="btn" href="${e.lien}">${e.txt}</a></div></div>${carte()}</section>
+  <section class="bande"><div class="tete-bande"><h2>Une fiche, une notion, une page</h2><p>Chaque fiche donne les définitions, les théorèmes, les démonstrations à connaître, une méthode et les pièges. Elle s'imprime sur une feuille A4, recto verso.</p></div>${listeFiches()}</section>
+  <section class="bande nuit"><h2>Quatre façons de s'entraîner</h2>${voies()}</section>
+  <section class="bande rose"><div class="duo"><h2>Un point de terminale qui résiste ? Retour au tremplin</h2><div><p>Chaque fiche indique ce qu'il faut savoir avant de commencer, avec un lien vers la capacité correspondante de Tremplin : une fiche méthode, un exercice guidé, puis tu reviens ici.</p><div class="actions"><a class="btn contour" href="${TREMPLIN}limites-suites">Revoir les limites de suites</a></div></div></div></section>`;
+};
+const voies = (h = "h3") => `<div class="voies">
+  <div class="voie"><${h}>Calcul du jour</${h}><p>Six calculs sans calculatrice, corrigés aussitôt. Les mêmes pour tout le monde ce jour-là.</p><p class="ex-voie">${formule(T`\sum_{k=1}^{n}k(k+1)=\ ?`)}</p><a class="btn or" href="#/calcul">Calculer</a></div>
+  <div class="voie"><${h}>Exercices</${h}><p>Trois niveaux : appliquer, chercher, rédiger. Un message pour chaque erreur classique.</p><p class="ex-voie">${formule(T`u_{n+1}=\sqrt{2+u_n}`)}</p><a class="btn or" href="#/entrainement">Choisir une fiche</a></div>
+  <div class="voie"><${h}>Colle blanche</${h}><p>Une question de cours tirée au sort, puis un exercice, chronomètre en main.</p><p class="ex-voie">Énoncer et démontrer le théorème des suites adjacentes.</p><a class="btn or" href="#/colle">Passer une colle</a></div>
+  <div class="voie"><${h}>Problème</${h}><p>Un problème original, dans l'esprit des écrits, avec un barème pour s'évaluer.</p><p class="ex-voie">La méthode de Héron : calculer une racine, très vite.</p><a class="btn or" href="#/probleme/heron">Ouvrir le problème</a></div></div>`;
+V.fiches = z => {
+  const v = CHAPITRES.filter(visible).filter(c => !c.fiches);
+  z.innerHTML = `<div class="page large"><h1>Fiches de cours</h1><p class="chapo">Le site se construit chapitre par chapitre. Le chapitre 5 est ouvert : lis les fiches dans l'ordre, chacune s'appuie sur la précédente.</p>${listeFiches()}
+    <div class="actions"><a class="btn secondaire" href="#/probleme/heron">Le problème du chapitre</a><a class="btn secondaire" href="#/colle">Passer une colle blanche</a></div>
+    <h2 class="titre-chap">En préparation</h2><p class="doux" style="max-width:60em;margin-top:.8rem">${v.map(c => c.nom).join(" · ")}</p></div>`;
+};
+
+/* ---------- Une fiche ---------- */
+const etiqMpsi = b => b.mpsi ? `<span class="etiq-mpsi">MPSI, MP2I</span>` : "";
+const demoPapier = b => `<ol class="demo-papier">${b.demo.map(d => `<li>${rendre(d[2] || d[1])}</li>`).join("")}</ol>`;
+function blocHtml(b, i) {
+  const t = x => rendre(x), role = (nom, tag = "h2") => `<${tag} class="role">${t(nom)}${tag === "h2" ? etiqMpsi(b) : ""}</${tag}>`;
+  if (b.type === "def") return `<section class="bloc b-def${b.ecran ? " ecran" : ""}" id="b${i}"><div class="cols"><div class="c1">${role(b.titre)}<p class="enonce-f">${t(b.texte)}</p>${b.formule ? `<p class="formule-f">${formule(b.formule)}</p>` : ""}${b.suite ? `<p${b.suiteEcran ? ' class="ecran"' : ""}>${t(b.suite)}</p>` : ""}</div>${b.figure ? `<div class="c-fig" data-fig="${b.figure}"></div>` : ""}</div></section>`;
+  if (b.type === "thm") return `<section class="bloc b-thm sur-nuit" id="b${i}"><div class="cols"><div class="c1">${role(b.titre + (b.admis ? " (admise)" : ""))}<p class="enonce-f">${t(b.enonce)}</p>${b.liste ? `<ul class="liste-thm">${b.liste.map(x => `<li>${t(x)}</li>`).join("")}</ul>` : ""}${b.note ? `<p class="note">${t(b.note)}</p>` : ""}</div>${b.demo ? `<div class="c2">${role(b.titreDemo || "Démonstration", "h3")}<div class="demo-ecran" data-demo="${i}"></div>${demoPapier(b)}</div>` : ""}</div></section>`;
+  if (b.type === "prop") return `<section class="bloc b-prop" id="b${i}">${role(b.titre)}<ul>${b.items.map(x => `<li>${t(x)}</li>`).join("")}</ul>${b.note ? `<p class="note">${t(b.note)}</p>` : ""}</section>`;
+  if (b.type === "methode") return `<section class="bloc b-methode" id="b${i}"><div class="cols"><div class="c1"><p class="role">Méthode</p><h2>${t(b.titre)}</h2><p style="margin-top:1rem">${t(b.texte)}</p></div><div class="c2"><p class="exemple">${t(b.exemple)}</p><dl>${b.etapes.map(([n, x]) => `<dt>${t(n)}</dt><dd>${t(x)}</dd>`).join("")}</dl></div></div></section>`;
+  return `<section class="bloc b-pieges" id="b${i}">${role("Trois pièges")}<div class="pieges">${b.items.map(([n, x]) => `<div><h3>${t(n)}</h3><p>${t(x)}</p></div>`).join("")}</div></section>`;
+}
+/* Démonstration : la question d'abord, puis l'étape quand l'élève la demande. */
+function derouler(z, demo, neuf = 0) {
+  z.innerHTML = `<ol class="demo"></ol><button type="button" class="btn or">Voir la réponse</button>`;
+  const ol = $("ol", z), b = $("button", z); let k = 0;
+  const poser = () => { ol.insertAdjacentHTML("beforeend", `<li><div class="q">${rendre(demo[k][0])}</div></li>`); };
+  poser();
+  b.onclick = () => {
+    if (k >= demo.length) return derouler(z, demo);
+    ol.lastElementChild.insertAdjacentHTML("beforeend", `<div class="r" tabindex="-1">${rendre(demo[k][1])}</div>`); k++;
+    if (k < demo.length) poser(); else b.textContent = "Cacher et refaire de tête";
+  };
+}
+V.fiche = (z, id) => {
+  const f = fiche(id); if (!f) return V.fiches(z);
+  const i = FICHES.indexOf(f), bl = f.blocs.filter(visible), nomBloc = b => b.type === "pieges" ? "Pièges" : b.type === "methode" ? "Méthode" : b.titre;
+  const s = suivi(id); if (!s.lue) { s.lue = aujourdhui(); sauver(); }
+  z.innerHTML = `<article class="fiche-c"><header class="f-tete"><p class="papier">Envol, fiche ${f.num}${mpsi() ? ", MPSI et MP2I" : ", PCSI et PTSI"}. stexsnt.github.io/envol</p><p class="fil"><a href="#/fiches">Toutes les fiches</a><span style="align-self:center">Chapitre 5, fiche ${f.num}, environ ${f.duree} min</span></p>
+    <h1>${rendre(f.titre)}</h1><p class="accroche">${rendre(f.accroche)}</p>
+    <p class="avant">À savoir avant, sur Tremplin : ${f.avant.map(([n, c]) => `<a href="${TREMPLIN}${c}">${rendre(n)}</a>`).join(", ")}.</p>
+    <div class="actions"><a class="btn" href="#/exercices/${id}">Exercices</a><button type="button" class="btn secondaire" id="imprimer">Version A4</button></div></header>
+    <nav class="sommaire" aria-label="Dans cette fiche">${bl.map((b, k) => `<button type="button" data-b="${k}">${rendre(nomBloc(b))}</button>`).join("")}</nav>
+    <div class="f-corps">${bl.map(blocHtml).join("")}
+    <section class="bloc atoi"><div class="cols"><div class="c2"><h2>À toi</h2><p>${rendre(f.atoi)}</p></div><div class="actions c1"><a class="btn blanc" href="#/exercices/${id}">Commencer les exercices</a><a class="btn contour" href="#/colle">Passer une colle</a></div></div></section></div>
+    <nav class="suivantes" aria-label="Fiches voisines">${i ? `<a href="#/fiche/${FICHES[i - 1].id}">Fiche ${FICHES[i - 1].num} : ${FICHES[i - 1].court}</a>` : "<span></span>"}${i < FICHES.length - 1 ? `<a href="#/fiche/${FICHES[i + 1].id}">Fiche ${FICHES[i + 1].num} : ${FICHES[i + 1].court}</a>` : `<a href="#/probleme/heron">Le problème du chapitre</a>`}</nav></article>`;
+  $$("[data-fig]", z).forEach(h => poserFigure(h, h.dataset.fig));
+  $$("[data-demo]", z).forEach(h => derouler(h, bl[h.dataset.demo].demo));
+  $$("[data-b]", z).forEach(b => { b.onclick = () => $("#b" + b.dataset.b, z).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); });
+  $("#imprimer", z).onclick = () => window.print();
+};
+
+/* ---------- Exercices ---------- */
+V.entrainement = z => { z.innerHTML = `<section class="bande nuit"><h1>S'entraîner</h1>${voies("h2")}</section><div class="page"><h2>Exercices par fiche</h2><ul class="liste-exos" style="margin-top:1.4rem">${FICHES.map(f => `<li><a href="#/exercices/${f.id}"><b>${f.num} ${rendre(f.titre)}</b><span>${NOM_STATUT[statut(f.id)]}</span>${jauge(f.id)}</a></li>`).join("")}</ul></div>`; };
+const NIVEAUX = [["appliquer", "Appliquer"], ["chercher", "Chercher"], ["rediger", "Rédiger"]];
+V.exercices = (z, id, onglet, ex) => {
+  const f = fiche(id); if (!f) return V.entrainement(z);
+  const o = NIVEAUX.some(n => n[0] === onglet) ? onglet : "appliquer", E = EXOS_SUITES[id];
+  z.innerHTML = `<div class="page"><p class="fil"><a href="#/fiche/${id}">Relire la fiche ${f.num}</a><a href="#/entrainement">Toutes les fiches</a></p><h1>${rendre(f.titre)}</h1>
+    <nav class="onglets" aria-label="Niveau">${NIVEAUX.map(([n, t]) => `<a href="#/exercices/${id}/${n}" ${n === o ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</nav><div id="zone-exo"></div></div>`;
+  const h = $("#zone-exo", z);
+  if (o === "rediger") { const l = E.rediger.filter(visible), x = l.find(e => e.id === ex); return x ? redaction(h, id, x) : listeRedaction(h, id, l); }
+  serieExos(h, id, E.exos.filter(e => e.niv === (o === "appliquer" ? 1 : 2)));
+};
+const aideClavier = `<details style="margin-top:1.4rem"><summary>Comment écrire une réponse ?</summary><p style="margin-top:.6rem">Fraction : tape <b>/</b>, puis la flèche de droite pour en sortir. Puissance : <b>^</b>. Racine : tape <b>sqrt</b>. Infini : <b>oo</b>. Virgule : <b>,</b> ou <b>.</b>. Valider : <b>Entrée</b>. Sur téléphone, un clavier mathématique s'ouvre quand tu touches la case.</p></details>`;
+function messageApres(id, q, r) {
+  if (r.apres === 3 && r.avant < 3) return `Fiche <strong>acquise</strong>. Elle reviendra en révision le ${dateFr(S.f[id].next)}.`;
+  if (r.apres === 5 && r.avant === 4) return "Fiche <strong>consolidée</strong>.";
+  if (q === "echec") return `Compare la correction à ta démarche, puis reprends la <a href="#/fiche/${id}">fiche</a> si une étape t'échappe.`;
+  if (r.apres < 3) return `Encore ${pluriel(3 - r.apres, "réussite")} du premier coup, sans indice, pour valider la fiche.`;
+  return "";
+}
+function serieExos(h, id, exos) {
+  const r = Alea(graine()); let der = -1, serie = [];
+  h.innerHTML = `<div class="serie" role="img" aria-label="Derniers résultats"></div><div id="exo"></div>${aideClavier}`;
+  const nouveau = () => {
+    let k; do k = Math.floor(r.reel() * exos.length); while (k === der && exos.length > 1); der = k;
+    const e = $("#exo", h); e.innerHTML = `<p class="nom-exo">${rendre(exos[k].nom)}</p>`;
+    Question(e, exos[k].gen(r), { fin: ({ qualite }) => {
+      const n = noter(id, qualite); serie = [...serie, qualite].slice(-10);
+      $(".serie", h).innerHTML = serie.map(q => `<i class="r-${q}"></i>`).join(""); $(".serie", h).setAttribute("aria-label", `Derniers résultats : ${serie.filter(q => q !== "echec").length} réussis sur ${serie.length}`);
+      const m = messageApres(id, qualite, n);
+      e.insertAdjacentHTML("beforeend", `${m ? `<p class="message-n">${m}</p>` : ""}<div class="actions"><button type="button" class="btn" id="suivant">Exercice suivant</button></div>`);
+      $("#suivant", h).onclick = nouveau; $("#suivant", h).focus({ preventScroll: true });
+    } });
+  };
+  nouveau();
+}
+function listeRedaction(h, id, l) {
+  h.innerHTML = `<p class="chapo">Prends une feuille et rédige comme en devoir. Tu compares ensuite ta copie au corrigé, avec un barème sur 10.</p><ul class="liste-exos">${l.map(x => { const n = (suivi(id).r || {})[x.id]; return `<li><a href="#/exercices/${id}/rediger/${x.id}"><b>${rendre(x.titre)}</b><span>${x.minutes} min</span><span>${n === undefined ? "À faire" : `Dernière note : ${n}/10`}</span></a></li>`; }).join("")}</ul>`;
+}
+/* Exercice à rédiger : énoncé, indices, corrigé, barème coché par l'élève. fin(note) est appelée à l'enregistrement. */
+function redaction(h, id, x, fin) {
+  h.innerHTML = `<h2 style="margin-bottom:1rem">${rendre(x.titre)}</h2><div class="sujet">${rendre(x.enonce)}</div><ol class="indices" hidden></ol><div class="actions"><button type="button" class="btn secondaire" data-a="indice">Un indice</button><button type="button" class="btn" data-a="corrige">J'ai rédigé, voir le corrigé</button></div><div class="suite-red"></div>`;
+  let n = 0; const ol = $(".indices", h);
+  $('[data-a="indice"]', h).onclick = ev => { ol.hidden = false; ol.insertAdjacentHTML("beforeend", `<li>${rendre(x.indices[n++])}</li>`); if (n >= x.indices.length) { ev.target.disabled = true; ev.target.textContent = "Plus d'indice"; } };
+  $('[data-a="corrige"]', h).onclick = ev => {
+    ev.target.parentElement.remove(); const s = $(".suite-red", h);
+    s.innerHTML = `<div class="corrige"><h2>Corrigé</h2>${x.corrige.map(p => `<p>${rendre(p)}</p>`).join("")}</div>${bareme(x.bareme)}<div class="actions"><button type="button" class="btn" id="noter">Enregistrer ma note</button></div>`;
+    const note = suivreBareme(s, 10);
+    $("#noter", s).onclick = () => {
+      const v = note(), q = v >= 9 && !n ? "franc" : v >= 5 ? "aide" : "echec", r = noter(id, q); (suivi(id).r = suivi(id).r || {})[x.id] = v; sauver();
+      $("#noter", s).parentElement.innerHTML = fin ? "" : `<p>Note enregistrée : ${v}/10. ${messageApres(id, q, r)}</p><a class="btn secondaire" href="#/exercices/${id}/rediger">Autres exercices à rédiger</a>`;
+      $$(".bareme input", s).forEach(c => { c.disabled = true; }); if (fin) fin(v);
+    };
+  };
+}
+const bareme = l => `<fieldset class="bareme" style="border:0;padding:0"><legend class="sr">Barème</legend><h2>Ce que contient ma copie</h2>${l.map(([p, t]) => `<label><input type="checkbox" value="${p}"><span>${rendre(t)}</span><span class="pts">${p} pt${p > 1 ? "s" : ""}</span></label>`).join("")}<p class="note-auto" aria-live="polite"></p></fieldset>`;
+function suivreBareme(h, sur) { const f = () => $$(".bareme input:checked", h).reduce((s, c) => s + +c.value, 0), dire = () => { $(".note-auto", h).textContent = `${f()} sur ${sur}`; }; $$(".bareme input", h).forEach(c => { c.onchange = dire; }); dire(); return f; }
+
+/* ---------- Révisions ---------- */
+V.revision = z => {
+  const l = dues();
+  if (!l.length) { const p = FICHES.map(f => S.f[f.id] && S.f[f.id].next).filter(Boolean).sort()[0]; z.innerHTML = `<div class="page"><h1>Révisions</h1><p class="chapo">Rien à réviser aujourd'hui.${p ? ` Prochaine révision le ${dateFr(p)}.` : " Les révisions commencent quand une fiche est acquise : trois exercices réussis du premier coup."}</p><div class="actions"><a class="btn" href="#/calcul">Calcul du jour</a></div></div>`; return; }
+  const r = Alea(graine()); let k = 0;
+  const pose = () => {
+    if (k >= l.length) { z.innerHTML = `<div class="page"><h1>Révisions terminées</h1><p class="chapo">Une fiche réussie du premier coup revient dans plus longtemps.</p><div class="actions"><a class="btn" href="#/carnet">Voir mon carnet</a></div></div>`; return; }
+    const id = l[k], ex = r.choix(EXOS_SUITES[id].exos);
+    z.innerHTML = `<div class="page"><p class="doux">Révision ${k + 1} sur ${l.length}</p><h1>${rendre(fiche(id).titre)}</h1><div id="rev" style="margin-top:1.6rem"><p class="nom-exo">${rendre(ex.nom)}</p></div></div>`;
+    Question($("#rev", z), ex.gen(r), { fin: ({ qualite }) => { noter(id, qualite); k++; $("#rev", z).insertAdjacentHTML("beforeend", `<div class="actions"><button type="button" class="btn" id="suivant">${k < l.length ? "Suivante" : "Terminer"}</button></div>`); $("#suivant", z).onclick = pose; $("#suivant", z).focus({ preventScroll: true }); } });
+  };
+  pose();
+};
+
+/* ---------- Calcul du jour ---------- */
+V.calcul = z => {
+  const NBQ = 6, lancer = g => {
+    const r = Alea(g), l = r.melange(CALCULS).slice(0, NBQ), res = []; let k = 0; const debut = Date.now();
+    const pose = () => {
+      if (k >= NBQ) {
+        const ok = res.filter(q => q === "franc").length, s = Math.round((Date.now() - debut) / 1000); if (g === gJour) { S.calcul[aujourdhui()] = ok; Object.keys(S.calcul).sort().slice(0, -60).forEach(j => delete S.calcul[j]); sauver(); }
+        z.innerHTML = `<div class="page"><h1>${ok} sur ${NBQ}</h1><p class="chapo">En ${Math.floor(s / 60)} min ${String(s % 60).padStart(2, "0")} s. ${ok === NBQ ? "Sans faute." : "Refais sur papier les calculs manqués, sans regarder la correction."}</p><div class="actions"><button type="button" class="btn" id="encore">Une autre série</button><a class="btn secondaire" href="#/entrainement">S'entraîner</a></div></div>`;
+        $("#encore", z).onclick = () => lancer(graine()); return;
+      }
+      z.innerHTML = `<div class="page"><h1>Calcul du jour</h1><p class="chapo">Sans calculatrice, un seul essai par question. Question ${k + 1} sur ${NBQ}.</p><div class="serie" role="img" aria-label="${res.length} questions faites">${Array.from({ length: NBQ }, (_, i) => `<i class="${res[i] ? "r-" + res[i] : ""}"></i>`).join("")}</div><div id="cj"></div>${aideClavier}</div>`;
+      Question($("#cj", z), l[k](r), { mode: "flash", fin: ({ qualite }) => { res.push(qualite); k++; $("#cj", z).insertAdjacentHTML("beforeend", `<div class="actions"><button type="button" class="btn" id="suivant">${k < NBQ ? "Question suivante" : "Voir le résultat"}</button></div>`); $("#suivant", z).onclick = pose; $("#suivant", z).focus({ preventScroll: true }); } });
+    };
+    pose();
+  }, gJour = Number(aujourdhui().replace(/-/g, ""));
+  lancer(gJour);
+};
+
+/* ---------- Colle blanche ---------- */
+const QUESTIONS_COURS = () => FICHES.flatMap(f => f.blocs.filter(b => b.colle && visible(b)).map(b => ({ f, b })));
+let minuterie = null;
+V.colle = z => {
+  const der = S.colles.slice(-5).reverse();
+  z.innerHTML = `<div class="page"><h1>Colle blanche</h1><p class="chapo">Une question de cours à énoncer et à démontrer au tableau ou sur une feuille, puis un exercice à rédiger. Compte une dizaine de minutes pour le cours et une vingtaine pour l'exercice. Parle à voix haute, comme devant un colleur.</p>
+    <div class="actions"><button type="button" class="btn" id="tirer">Tirer un sujet</button></div>${der.length ? `<h2 class="titre-chap">Dernières colles</h2><ul class="liste-exos" style="margin-top:.8rem">${der.map(c => `<li style="padding:.8rem 0">${dateFr(c.j)} : cours ${c.c}/10, exercice ${c.e}/10</li>`).join("")}</ul>` : ""}</div>`;
+  $("#tirer", z).onclick = () => {
+    const r = Alea(graine()), q = r.choix(QUESTIONS_COURS()), ex = r.choix(FICHES.flatMap(f => EXOS_SUITES[f.id].rediger.filter(visible).map(x => ({ id: f.id, x })))), debut = Date.now();
+    z.innerHTML = `<div class="page"><h1 class="sr">Colle blanche en cours</h1><p class="chrono"><span id="chr" role="timer">00:00</span><button type="button" class="btn mini" id="cacher">Cacher le temps</button></p>
+      <div class="colle-cours"><h2 class="role">Question de cours</h2><p>Énoncer et démontrer : ${rendre(q.b.colle)}.</p></div><div id="cours"><button type="button" class="btn" id="voir">J'ai fini, voir la réponse</button></div><div id="exo-colle" style="margin-top:2.4rem"></div></div>`;
+    const tic = () => { const c = $("#chr"); if (!c) return clearInterval(minuterie); const s = Math.floor((Date.now() - debut) / 1000); c.textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; };
+    clearInterval(minuterie); minuterie = setInterval(tic, 1000);
+    $("#cacher", z).onclick = ev => { const c = $("#chr", z); c.hidden = !c.hidden; ev.target.textContent = c.hidden ? "Montrer le temps" : "Cacher le temps"; };
+    $("#voir", z).onclick = () => {
+      const h = $("#cours", z);
+      h.innerHTML = `<div class="reponse-cours sur-nuit"><p class="enonce-f">${rendre(q.b.enonce)}</p>${q.b.liste ? `<ul class="liste-thm">${q.b.liste.map(x => `<li>${rendre(x)}</li>`).join("")}</ul>` : ""}<ol class="demo" style="margin-top:1.2rem">${q.b.demo.map(d => `<li>${rendre(d[2] || d[1])}</li>`).join("")}</ol></div>
+        ${bareme([[3, "J'ai énoncé le théorème avec toutes ses hypothèses."], [1, "J'ai introduit chaque variable avant de m'en servir."], [4, "Les idées de la démonstration sont là, dans le bon ordre."], [2, "Ma conclusion répond exactement à l'énoncé."]])}<div class="actions"><button type="button" class="btn" id="a-exo">Passer à l'exercice</button></div>`;
+      const note = suivreBareme(h, 10);
+      $("#a-exo", z).onclick = ev => {
+        const nc = note(); ev.target.parentElement.remove(); $$(".bareme input", h).forEach(c => { c.disabled = true; });
+        const e = $("#exo-colle", z); redaction(e, ex.id, ex.x, ne => { clearInterval(minuterie); S.colles = [...S.colles, { j: aujourdhui(), c: nc, e: ne }].slice(-30); sauver(); e.insertAdjacentHTML("beforeend", `<p class="note-auto">Cours ${nc}/10, exercice ${ne}/10.</p><div class="actions"><a class="btn" href="#/fiche/${q.f.id}">Relire la fiche ${q.f.num}</a><a class="btn secondaire" href="#/colle">Une autre colle</a></div>`); });
+        e.scrollIntoView();
+      };
+    };
+  };
+};
+
+/* ---------- Problème ---------- */
+V.probleme = (z, id) => {
+  const p = PROBLEMES_SUITES.find(x => x.id === id) || PROBLEMES_SUITES[0], pts = {}; let n = 0; const total = p.parties.flatMap(a => a.questions).reduce((s, q) => s + q.pts, 0);
+  z.innerHTML = `<div class="page"><p class="fil"><a href="#/entrainement">S'entraîner</a><span style="align-self:center">Environ ${p.minutes} min, sur ${total} points</span></p><h1>${p.titre}</h1><p class="chapo">${rendre(p.intro)}</p>${p.parties.map((a, i) => `<section class="partie"><h2>${a.titre}</h2>${a.questions.map((q, j) => `<div class="q-pb" data-q="${i}.${j}"><p class="num"><span>Question ${++n}</span><span>${q.pts} pt${q.pts > 1 ? "s" : ""}</span></p></div>`).join("")}</section>`).join("")}<p class="note-auto" id="total" aria-live="polite"></p></div>`;
+  const dire = () => { const t = Object.values(pts).reduce((s, v) => s + v, 0); $("#total", z).textContent = `Total : ${String(t).replace(".", ",")} sur ${total}, pour ${pluriel(Object.keys(pts).length, "question traitée", "questions traitées")}.`; S.pb[p.id] = t; sauver(); };
+  $$("[data-q]", z).forEach(h => {
+    const [i, j] = h.dataset.q.split("."), q = p.parties[i].questions[j], cle = h.dataset.q;
+    if (q.attendu) return void Question(h, q, { focus: false, fin: ({ qualite }) => { pts[cle] = qualite === "franc" ? q.pts : qualite === "aide" ? q.pts / 2 : 0; dire(); } });
+    const d = document.createElement("div"); d.className = "question"; h.appendChild(d);
+    d.innerHTML = `<div class="enonce">${rendre(q.enonce)}</div><ol class="indices" hidden></ol><div class="actions"><button type="button" class="btn secondaire">Un indice</button><button type="button" class="btn">Voir le corrigé</button></div>`;
+    const [bi, bc] = $$("button", d); let k = 0;
+    bi.onclick = () => { const o = $(".indices", d); o.hidden = false; o.insertAdjacentHTML("beforeend", `<li>${rendre(q.indices[k++])}</li>`); if (k >= q.indices.length) { bi.disabled = true; bi.textContent = "Plus d'indice"; } };
+    bc.onclick = () => {
+      $(".actions", d).remove(); d.insertAdjacentHTML("beforeend", `<div class="corrige">${q.corrige.map(x => `<p>${rendre(x)}</p>`).join("")}</div><div class="actions" role="group" aria-label="Mes points">${[0, q.pts / 2, q.pts].map(v => `<button type="button" class="btn mini" data-v="${v}">${v === 0 ? "Pas trouvé" : v === q.pts ? "Complet" : "En partie"} : ${String(v).replace(".", ",")} pt${v > 1 ? "s" : ""}</button>`).join("")}</div>`);
+      $$("[data-v]", d).forEach(b => { b.onclick = () => { pts[cle] = +b.dataset.v; $$("[data-v]", d).forEach(x => x.setAttribute("aria-pressed", x === b)); d.lastElementChild.classList.add("fig-choix"); dire(); }; });
+    };
+  });
+};
+
+/* ---------- Carnet ---------- */
+V.carnet = z => {
+  const j = Object.entries(S.calcul).sort().slice(-7);
+  z.innerHTML = `<div class="page"><h1>Mon carnet</h1><p class="chapo">Une fiche est acquise après trois exercices réussis du premier coup, sans indice. Elle revient ensuite en révision après 2 jours, puis 7, puis 21.</p>
+    ${dues().length ? `<div class="actions" style="margin:0 0 1.6rem"><a class="btn" href="#/revision">Réviser ${pluriel(dues().length, "fiche")}</a></div>` : ""}
+    <table class="carnet"><thead><tr><th scope="col">Fiche</th><th scope="col">État</th><th scope="col">Niveau</th><th scope="col">Exercices</th><th scope="col">Prochaine révision</th></tr></thead><tbody>${FICHES.map(f => { const s = S.f[f.id] || {}; return `<tr><th scope="row"><a href="#/fiche/${f.id}">${f.num} ${rendre(f.titre)}</a></th><td>${NOM_STATUT[statut(f.id)]}</td><td>${jauge(f.id)}</td><td>${s.n ? `${s.ok || 0} réussi${s.ok > 1 ? "s" : ""} sur ${s.n}` : "Aucun"}</td><td>${s.next ? (aReviser(f.id) ? "Aujourd'hui" : dateFr(s.next)) : ""}</td></tr>`; }).join("")}</tbody></table>
+    ${j.length ? `<section class="reglage"><h2>Calcul du jour</h2><p>${j.map(([d, v]) => `${dateFr(d)} : ${v}/6`).join(" · ")}</p></section>` : ""}
+    <section class="reglage"><h2>Affichage</h2><label>Thème<select class="champ-f" id="theme"><option value="auto">Comme mon appareil</option><option value="clair">Clair</option><option value="sombre">Sombre</option></select></label></section>
+    <section class="reglage"><h2>Sauvegarde</h2><p>Ta progression n'existe que dans ce navigateur. Télécharge-la pour la garder ou la reprendre sur un autre appareil.</p><div class="actions"><button type="button" class="btn secondaire" id="exporter">Télécharger</button><button type="button" class="btn secondaire" id="importer">Reprendre une sauvegarde</button><button type="button" class="btn lien" id="effacer">Tout effacer</button></div><input type="file" id="fichier" accept="application/json,.json" hidden><p id="info" role="status" style="margin-top:1rem"></p></section></div>`;
+  const t = $("#theme", z); t.value = S.theme; t.onchange = () => { S.theme = t.value; sauver(); poserTheme(); };
+  $("#exporter", z).onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: "application/json" })); a.download = `envol-${aujourdhui()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+  $("#importer", z).onclick = () => $("#fichier", z).click();
+  $("#fichier", z).onchange = async ev => {
+    try { const d = JSON.parse(await ev.target.files[0].text()); if (!d || d.v !== 1 || typeof d.f !== "object") throw 0; S = Object.assign(etatVide(), d); sauver(); poserTheme(); poserFiliere(); V.carnet(z); $("#info", z).textContent = "Sauvegarde reprise."; }
+    catch (e) { $("#info", z).textContent = "Ce fichier n'est pas une sauvegarde d'Envol."; }
+  };
+  let sur = false; $("#effacer", z).onclick = ev => { if (!sur) { sur = true; ev.target.textContent = "Confirmer : tout effacer"; return; } S = etatVide(); sauver(); poserTheme(); poserFiliere(); V.carnet(z); };
+};
+
+/* ---------- Thème, filière, navigation ---------- */
+const nuit = matchMedia("(prefers-color-scheme: dark)");
+function poserTheme() { const t = S.theme === "auto" ? (nuit.matches ? "sombre" : "clair") : S.theme; document.documentElement.dataset.theme = t; const m = $('meta[name="theme-color"]'); if (m) m.content = t === "sombre" ? "#0F1624" : "#FFFFFF"; }
+nuit.addEventListener("change", poserTheme);
+const poserFiliere = () => $$(".filiere button").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === S.filiere));
+const RUBRIQUE = { "": "accueil", accueil: "accueil", fiches: "fiches", fiche: "fiches", entrainement: "entrainement", exercices: "entrainement", calcul: "entrainement", probleme: "entrainement", colle: "colle", carnet: "carnet", revision: "carnet" };
+function aller() {
+  clearInterval(minuterie);
+  const z = $("#app"), [page = "", a, b, c] = location.hash.replace(/^#\/?/, "").split("/");
+  try { if (window.mathVirtualKeyboard) mathVirtualKeyboard.hide(); } catch (e) { /* rien */ }
+  $$(".menu a").forEach(l => { if (l.dataset.nav === (RUBRIQUE[page] || "accueil")) l.setAttribute("aria-current", "page"); else l.removeAttribute("aria-current"); });
+  (Object.prototype.hasOwnProperty.call(V, page) ? V[page] : V.accueil)(z, a, b, c);
+  const f = page === "fiche" || page === "exercices" ? fiche(a) : null, h = $("h1", z);
+  document.title = (f ? `${page === "exercices" ? "Exercices : " : ""}${f.titreSimple || f.titre}, ` : page && h ? h.textContent.trim() + ", " : "") + "Envol";
+  window.scrollTo(0, 0); if (page) z.focus({ preventScroll: true });
+}
+document.addEventListener("DOMContentLoaded", () => {
+  poserTheme(); poserFiliere(); majPastille();
+  $$(".filiere button").forEach(b => { b.onclick = () => { S.filiere = b.dataset.f; sauver(); poserFiliere(); const p = location.hash.split("/")[1] || ""; if (["", "accueil", "fiches", "fiche"].includes(p) || /rediger$/.test(location.hash)) { const y = window.scrollY; aller(); window.scrollTo(0, y); } }; });
+  window.addEventListener("hashchange", aller);
+  document.addEventListener("click", ev => { const a = ev.target.closest('a[href^="#/"]'); if (a && a.getAttribute("href") === location.hash) { ev.preventDefault(); aller(); } });
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+  aller();
+});

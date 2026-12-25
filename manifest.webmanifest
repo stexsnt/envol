@@ -1,0 +1,11 @@
+{
+  "name": "Envol, les maths de première année de prépa",
+  "short_name": "Envol",
+  "description": "Fiches de cours, démonstrations pas à pas, exercices corrigés et colles blanches.",
+  "lang": "fr", "start_url": "./", "scope": "./", "display": "standalone",
+  "background_color": "#FFFFFF", "theme_color": "#FFFFFF",
+  "icons": [
+    { "src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
