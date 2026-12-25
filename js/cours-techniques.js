@@ -217,7 +217,7 @@ const COURS_TECHNIQUES = [
       texte: T`On passe par les complexes : $e^{ax}\cos(bx)$ est la partie réelle de $e^{(a+ib)x}$. Pour un sinus, on prend la partie imaginaire.`,
       exemple: T`Trouver une primitive de $e^x\cos(2x)$.`,
       etapes: [
-        ["Intégrer l'exponentielle", T`Une primitive de $e^{(1+2i)x}$ est $\frac{e^{(1+2i)x}}{1+2i}$, soit $\frac{1-2i}{5}\,e^x\left(\cos(2x)+i\sin(2x)\right)$.`],
+        ["Intégrer l'exponentielle", T`Une primitive de $e^{(1+2i)x}$ est $\frac{e^{(1+2i)x}}{1+2i}$. En multipliant par le conjugué, on obtient $\frac{1-2i}{5}\,e^x\left(\cos(2x)+i\sin(2x)\right)$.`],
         ["Prendre la partie réelle", T`$\frac{e^x}{5}\left(\cos(2x)+2\sin(2x)\right)$.`]
       ] },
     { type: "pieges", items: [
