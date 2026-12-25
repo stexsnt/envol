@@ -16,6 +16,9 @@ Aucun serveur, aucun compte, aucune donnée transmise : la progression reste dan
   avec le problème « Pousser une balançoire au bon rythme ».
 - Chapitre 5, « Nombres réels et suites » : six fiches (borne supérieure ; limite ; limite monotone et suites adjacentes ; suites extraites ;
   récurrences linéaires ; suites récurrentes u(n+1) = f(u(n))), avec le problème « La méthode de Héron ».
+- Chapitre 6, « Limites, continuité, dérivabilité » : neuf fiches (limite en un point ; calcul de limites ; continuité en un point ; sur un intervalle ;
+  dérivabilité ; Rolle et accroissements finis ; inégalité des accroissements finis ; classe C^k et Leibniz ; convexité, avec Jensen en MPSI et MP2I),
+  avec le problème « Une heure exactement ».
 - Pour chaque fiche : exercices tirés au hasard (appliquer, chercher), exercices à rédiger avec barème, questions de colle. En plus, un calcul du jour.
 
 Programmes : BO spécial n° 1 du 11 février 2021. Une fiche ou un bloc marqué `mpsi: true` n'apparaît que dans la filière MPSI, MP2I.
@@ -40,6 +43,7 @@ Ajouter un chapitre : ses fichiers `cours-x.js`, `exos-x.js`, `problemes-x.js` (
     node tests/numerique-calcul.js 200    même contrôle pour le chapitre 2 (environ une minute)
     node tests/numerique-complexes.js 200    même contrôle pour le chapitre 3
     node tests/numerique-techniques.js 200    même contrôle pour le chapitre 4
+    node tests/numerique-fonctions.js 200    même contrôle pour le chapitre 6
 
 Chaque envoi sur `main` lance ces contrôles puis met le site en ligne (branche `gh-pages`).
 À chaque publication, augmenter le numéro de `CACHE` dans `sw.js`.
