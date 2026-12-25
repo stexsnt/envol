@@ -28,7 +28,7 @@ jobs:
       - name: Vérifier les exercices (des milliers de tirages)
         run: node tests/verifier.js 300
       - name: Recalculer les réponses à partir des énoncés
-        run: node tests/numerique.js 60 && node tests/numerique-raisonnement.js 60 && node tests/numerique-calcul.js 60 && node tests/numerique-complexes.js 100 && node tests/numerique-techniques.js 100 && node tests/numerique-fonctions.js 100 && node tests/numerique-arithmetique.js 100
+        run: node tests/numerique.js 60 && node tests/numerique-raisonnement.js 60 && node tests/numerique-calcul.js 60 && node tests/numerique-complexes.js 100 && node tests/numerique-techniques.js 100 && node tests/numerique-fonctions.js 100 && node tests/numerique-arithmetique.js 100 && node tests/numerique-structures.js 100
       - name: Vérifier la syntaxe des fichiers JavaScript
         run: for f in js/*.js sw.js; do node --check "$f"; done
       - name: Mettre le site en ligne

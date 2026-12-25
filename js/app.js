@@ -26,7 +26,8 @@ const OUVERTS = {
   techniques: { fiches: COURS_TECHNIQUES, exos: EXOS_TECHNIQUES, problemes: PROBLEMES_TECHNIQUES, dit: "Des méthodes de calcul qui serviront toute l'année, en maths comme en physique : étudier, intégrer, résoudre une équation dont l'inconnue est une fonction." },
   suites: { fiches: COURS_SUITES, exos: EXOS_SUITES, problemes: PROBLEMES_SUITES, dit: "De la borne supérieure aux suites récurrentes : lis les fiches dans l'ordre, chacune s'appuie sur la précédente." },
   fonctions: { fiches: COURS_FONCTIONS, exos: EXOS_FONCTIONS, problemes: PROBLEMES_FONCTIONS, dit: "On démontre enfin les théorèmes de terminale : pourquoi une fonction continue ne saute aucune valeur, pourquoi le signe de la dérivée donne les variations. Lis les fiches dans l'ordre, chacune s'appuie sur les précédentes." },
-  arithmetique: { fiches: COURS_ARITHMETIQUE, exos: EXOS_ARITHMETIQUE, problemes: PROBLEMES_ARITHMETIQUE, dit: "Diviser, décomposer, compter des restes : peu d'outils, beaucoup d'astuces. Les trois premières fiches sont communes à toutes les filières ; les quatre suivantes, de Bézout à Fermat, sont au programme de MPSI et de MP2I." }
+  arithmetique: { fiches: COURS_ARITHMETIQUE, exos: EXOS_ARITHMETIQUE, problemes: PROBLEMES_ARITHMETIQUE, dit: "Diviser, décomposer, compter des restes : peu d'outils, beaucoup d'astuces. Les trois premières fiches sont communes à toutes les filières ; les quatre suivantes, de Bézout à Fermat, sont au programme de MPSI et de MP2I." },
+  structures: { fiches: COURS_STRUCTURES, exos: EXOS_STRUCTURES, problemes: PROBLEMES_STRUCTURES, dit: "Oublier la nature des objets pour ne garder que les règles du calcul. Peu de nouveaux résultats, beaucoup de vocabulaire : chaque mot décrit une situation que tu connais déjà. Ce chapitre est réservé à MPSI et MP2I." }
 };
 const EXOS = Object.assign({}, ...Object.values(OUVERTS).map(o => o.exos));
 /* Chapitres dans l'ordre du programme ; x et y : position sur la carte (1440 × 720). */
@@ -52,8 +53,8 @@ const CHAPITRES = [
   { id: "deux-variables", nom: "Fonctions de deux variables", dom: "analyse", s: 2, x: 1300, y: 145 }
 ];
 CHAPITRES.forEach((c, i) => { c.num = i + 1; Object.assign(c, OUVERTS[c.id]); if (c.fiches) c.fiches.forEach(f => { f.chap = c; }); });
-const ouverts = () => CHAPITRES.filter(c => c.fiches), fichesDe = c => c.fiches.filter(visible);
-const FICHES = () => ouverts().flatMap(fichesDe), fiche = id => ouverts().flatMap(c => c.fiches).find(f => f.id === id);
+const tousOuverts = () => CHAPITRES.filter(c => c.fiches), ouverts = () => tousOuverts().filter(visible), fichesDe = c => c.fiches.filter(visible);
+const FICHES = () => ouverts().flatMap(fichesDe), fiche = id => tousOuverts().flatMap(c => c.fiches).find(f => f.id === id);
 const NOM_DOM = { analyse: "Analyse", algebre: "Algèbre", lineaire: "Algèbre linéaire", proba: "Probabilités" };
 
 /* ---------- Progression : cinq niveaux et révisions espacées ---------- */
@@ -108,6 +109,12 @@ const VIGNETTES = (() => {
     diviseurs: `<path class="t" d="M50 12H170M50 41H170M50 70H170M50 99H170M50 12V99M80 12V99M110 12V99M140 12V99M170 12V99"/><path class="b" d="M50 12H110V99H50Z"/><path class="m" d="M50 41H170V99H50Z"/>`,
     horloge: `<circle class="t" cx="110" cy="55" r="44"/><path class="b" d="M144 28L153 65L91 95Z"/><path class="m pt" d="M110 11h.1M144 28h.1M153 65h.1M129 95h.1M91 95h.1M67 65h.1M76 28h.1"/>`,
     cordes: `<circle class="t" cx="110" cy="55" r="44"/><path class="b" d="M134 18L154 61M150 37L98 97M154 61L70 37M122 97L143 84M98 97L77 84M77 84L86 18M66 61L150 37M70 37L122 97M86 18L66 61"/><path class="m" d="M143 84L134 18"/>`,
+    tableloi: `<path class="t" d="M50 33H170M50 55H170M50 77H170M80 11V99M110 11V99M140 11V99M50 11H170V99H50Z"/><path class="b" d="M50 11H170V33H50Z"/><path class="m" d="M50 11H80V99H50Z"/>`,
+    tresse: `<path class="b" d="M45 8C45 28 77 35 77 55M77 8C77 28 110 35 110 55M110 8C110 28 45 35 45 55M45 55C45 75 77 82 77 102M77 55C77 75 110 82 110 102M110 55C110 75 45 82 45 102"/><path class="m" d="M143 8C143 28 175 35 175 55M175 8C175 28 143 35 143 55M143 55C143 75 175 82 175 102M175 55C175 75 143 82 143 102"/>`,
+    sousgroupe: `<path class="t" d="M14 24H206M14 55H206M14 86H206"/><path class="b pt" d="M20 24h.1M65 24h.1M110 24h.1M155 24h.1M200 24h.1M20 55h.1M50 55h.1M80 55h.1M110 55h.1M140 55h.1M170 55h.1M200 55h.1"/><path class="m pt" d="M20 86h.1M110 86h.1M200 86h.1"/>`,
+    glissiere: `<path class="t" d="M14 56H206V88H14Z"/><path class="b" d="M62 24H206V56H62Z"/><path class="t" d="M14 56v14M40 56v8M58 56v14M84 56v8M103 56v8M117 56v14M129 56v8M139 56v8M147 56v8M155 56v8M162 56v14M188 56v8"/><path class="b" d="M62 56v-14M88 56v-8M106 56v-14M132 56v-8M151 56v-8M165 56v-14M177 56v-8M187 56v-8M195 56v-8"/><path class="m" d="M150 14V98"/>`,
+    produitnul: `<path class="t" d="M14 90H206M110 8V100"/><path class="b" d="M14 20 84 90H206"/><path class="m" d="M14 90H136L206 20"/>`,
+    gaussien: `<path class="t pt" stroke-linecap="round" style="stroke-width:5" d="M26 97h.1M26 83h.1M26 69h.1M26 55h.1M26 41h.1M26 27h.1M26 13h.1M40 97h.1M40 83h.1M40 69h.1M40 55h.1M40 41h.1M40 27h.1M40 13h.1M54 97h.1M54 83h.1M54 69h.1M54 55h.1M54 41h.1M54 27h.1M54 13h.1M68 97h.1M68 83h.1M68 69h.1M68 55h.1M68 41h.1M68 27h.1M68 13h.1M82 97h.1M82 83h.1M82 55h.1M82 27h.1M82 13h.1M96 97h.1M96 69h.1M96 55h.1M96 41h.1M96 13h.1M110 97h.1M110 83h.1M110 69h.1M110 55h.1M110 41h.1M110 27h.1M110 13h.1M124 97h.1M124 69h.1M124 55h.1M124 41h.1M124 13h.1M138 97h.1M138 83h.1M138 55h.1M138 27h.1M138 13h.1M152 97h.1M152 83h.1M152 69h.1M152 55h.1M152 41h.1M152 27h.1M152 13h.1M166 97h.1M166 83h.1M166 69h.1M166 55h.1M166 41h.1M166 27h.1M166 13h.1M180 97h.1M180 83h.1M180 69h.1M180 55h.1M180 41h.1M180 27h.1M180 13h.1M194 97h.1M194 83h.1M194 69h.1M194 55h.1M194 41h.1M194 27h.1M194 13h.1"/><circle class="b" cx="110" cy="55" r="31.3"/><path class="m pt" d="M82 69h.1M82 41h.1M96 83h.1M96 27h.1M124 83h.1M124 27h.1M138 69h.1M138 41h.1"/>`,
     logique: `<path class="t" d="M50 20H170M50 55H170M50 90H170M75 8V102M110 8V102M145 8V102"/><path class="b pt" d="M75 55h.1M110 90h.1M145 20h.1M75 90h.1"/><path class="m pt" d="M110 55h.1M145 55h.1"/>`,
     raisonnements: `<path class="t" d="M14 90H206"/><path class="b" d="M26 90C60 90 66 24 100 24H194M182 14 196 24 182 34"/><path class="m" d="M194 74H112M124 64 110 74 124 84"/>`,
     recurrences: `<path class="t" d="M14 92H206"/><path class="b" d="M30 92V34M56 92V34M82 92V34M108 92V34"/><path class="m" d="M134 92 152 38M162 92 188 46"/>`,
@@ -357,7 +364,7 @@ function listeProblemes(z) {
   z.innerHTML = `<div class="page"><h1>Problèmes</h1><p class="chapo">Des problèmes originaux, dans l'esprit des écrits. Prends le temps prévu, une feuille, et note-toi avec le barème.</p><ul class="liste-exos">${ouverts().flatMap(c => c.problemes.map(p => `<li><a href="#/probleme/${p.id}"><b>${rendre(p.titre)}</b><span>Chapitre ${c.num}, ${p.minutes} min</span><span>${S.pb[p.id] === undefined ? "À faire" : `Dernier total : ${String(S.pb[p.id]).replace(".", ",")}/${totalPb(p)}`}</span></a></li>`)).join("")}</ul></div>`;
 }
 V.probleme = (z, id) => {
-  const p = ouverts().flatMap(c => c.problemes).find(x => x.id === id); if (!p) return listeProblemes(z);
+  const p = tousOuverts().flatMap(c => c.problemes).find(x => x.id === id); if (!p) return listeProblemes(z);
   const pts = {}; let n = 0; const total = totalPb(p);
   z.innerHTML = `<div class="page"><p class="fil"><a href="#/probleme">Tous les problèmes</a><span style="align-self:center">Environ ${p.minutes} min, sur ${total} points</span></p><h1>${p.titre}</h1><p class="chapo">${rendre(p.intro)}</p>${p.parties.map((a, i) => `<section class="partie"><h2>${a.titre}</h2>${a.questions.map((q, j) => `<div class="q-pb" data-q="${i}.${j}"><p class="num"><span>Question ${++n}</span><span>${q.pts} pt${q.pts > 1 ? "s" : ""}</span></p></div>`).join("")}</section>`).join("")}<p class="note-auto" id="total" aria-live="polite"></p></div>`;
   const dire = () => { const t = Object.values(pts).reduce((s, v) => s + v, 0); $("#total", z).textContent = `Total : ${String(t).replace(".", ",")} sur ${total}, pour ${pluriel(Object.keys(pts).length, "question traitée", "questions traitées")}.`; S.pb[p.id] = t; sauver(); };

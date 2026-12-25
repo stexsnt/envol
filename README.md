@@ -22,6 +22,9 @@ Aucun serveur, aucun compte, aucune donnée transmise : la progression reste dan
 - Chapitre 7, « Arithmétique » : sept fiches, dont trois communes à toutes les filières (divisibilité et division euclidienne ; PGCD, PPCM, Euclide ;
   nombres premiers) et quatre en MPSI et MP2I (Bézout et Gauss ; valuations ; congruences ; inverses modulo n et théorème de Fermat),
   avec le problème « Huit mélanges pour revenir au départ », accessible à tous.
+- Chapitre 8, « Structures algébriques », réservé à MPSI et MP2I : six fiches (lois internes ; groupes ; sous-groupes ; morphismes ; anneaux ;
+  corps, sous-anneaux et morphismes d'anneaux), avec le problème « Le numéro de la maison ». Un chapitre marqué `mpsi: true` dans `CHAPITRES`
+  n'apparaît pas en PCSI et PTSI.
 - Pour chaque fiche : exercices tirés au hasard (appliquer, chercher), exercices à rédiger avec barème, questions de colle. En plus, un calcul du jour.
 
 Programmes : BO spécial n° 1 du 11 février 2021. Une fiche ou un bloc marqué `mpsi: true` n'apparaît que dans la filière MPSI, MP2I.
@@ -48,6 +51,7 @@ Ajouter un chapitre : ses fichiers `cours-x.js`, `exos-x.js`, `problemes-x.js` (
     node tests/numerique-techniques.js 200    même contrôle pour le chapitre 4
     node tests/numerique-fonctions.js 200    même contrôle pour le chapitre 6
     node tests/numerique-arithmetique.js 200    même contrôle pour le chapitre 7
+    node tests/numerique-structures.js 200    même contrôle pour le chapitre 8
 
 Chaque envoi sur `main` lance ces contrôles puis met le site en ligne (branche `gh-pages`).
 À chaque publication, augmenter le numéro de `CACHE` dans `sw.js`.
