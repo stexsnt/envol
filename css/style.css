@@ -82,10 +82,10 @@ a:hover { text-decoration-thickness: 2px; }
 
 /* ---------- Accueil : la carte ---------- */
 .releve { position: relative; background: var(--relief0); overflow: hidden; border-bottom: 1px solid var(--trait); }
-.releve-texte { position: relative; z-index: 2; max-width: 40rem; padding: clamp(2rem, 4vw, 3.8rem) var(--marge) 0; }
+.releve-texte { position: relative; z-index: 2; max-width: 46rem; width: fit-content; padding: clamp(2rem, 4vw, 3.8rem) var(--marge) 0; }
 .releve-texte > p { font-size: 1.125rem; max-width: 30em; margin: 1.2rem 0 0; }
-.massif { position: relative; aspect-ratio: 1440 / 720; margin-top: -25.5rem; }
-.massif > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.massif { position: relative; width: 100%; aspect-ratio: 1440 / 720; max-height: 800px; margin-top: -25.5rem; }
+.massif > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .r1 { fill: var(--relief1); } .r2 { fill: var(--relief2); } .r3 { fill: var(--relief3); } .r4 { fill: var(--relief4); }
 .courbes { fill: none; stroke: var(--courbe); stroke-opacity: .38; }
 .chemin { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
