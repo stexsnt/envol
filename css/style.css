@@ -188,7 +188,7 @@ a:hover { text-decoration-thickness: 2px; }
 
 /* ---------- Formules et questions (js/saisie.js) ---------- */
 .f { white-space: nowrap; font-size: 1.13em; } :is(.enonce-f, .liste-thm, .b-prop ul, .b-methode .exemple, .b-methode dl, .demo, .atoi p, .enonce, .choix, .correction, .sujet, .corrige, h1, h2, h3, .vig-nom, .formule-f, .ex-voie, .liste-exos b, .carnet tbody th, .colle-cours p, .zone-math, .fig-tete, .fig-trace) .f { font-size: 1em; } .role .f, .nom-exo .f { font-size: 1.1em; } .f.longue { white-space: normal; } .f.longue .etape-f > span { display: inline-block; }
-.f.haute:not(.longue) { display: inline-block; } .f.haute:not(.longue), .f.haute .etape-f > span { padding-block: .14em; }
+.f-ieme { white-space: nowrap; } .f.haute:not(.longue) { display: inline-block; } .f.haute:not(.longue), .f.haute .etape-f > span { padding-block: .14em; }
 .ML__base { color: inherit; }
 .onglets { display: flex; flex-wrap: wrap; gap: 0; border-bottom: 1px solid var(--trait); margin: 1.4rem 0 1.6rem; }
 .onglets a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 1.2rem; text-decoration: none; border-bottom: 4px solid transparent; } .onglets a[aria-current] { font-weight: 700; border-bottom-color: var(--algebre); }

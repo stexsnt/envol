@@ -5,13 +5,13 @@
 // Usage : node tests/verifier.js 300   (code de sortie 1 en cas d'échec)
 const fs = require("fs"), path = require("path");
 const src = f => fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8");
-const CHAP = ["raisonnement", "calcul", "suites"], maj = c => c.toUpperCase().replace(/-/g, "_");
+const CHAP = ["raisonnement", "calcul", "complexes", "suites"], maj = c => c.toUpperCase().replace(/-/g, "_");
 const M = new Function(["moteur.js", "outils.js", ...CHAP.flatMap(c => [`cours-${c}.js`, `exos-${c}.js`, `problemes-${c}.js`])].map(src).join("\n") + `\nreturn { verifier, Alea, texBorne, CALCULS, COURS: [${CHAP.map(c => "...COURS_" + maj(c))}], EXOS: Object.assign({}, ${CHAP.map(c => "EXOS_" + maj(c))}), PB: [${CHAP.map(c => "...PROBLEMES_" + maj(c))}] };`)();
 const { verifier, Alea, texBorne, COURS, EXOS, CALCULS, PB } = M, N = +process.argv[2] || 300;
 let echecs = 0; const vus = new Set();
 const echec = (ou, ...m) => { echecs++; const c = ou.replace(/#.*/, "") + m[0]; if (!vus.has(c)) { vus.add(c); console.log("ECHEC", ou, ...m); } };
-const MAUVAIS = [[/[\t\f\v\x08]/, "commande abîmée"], [/\+\s*-/, "+-"], [/-\s*-/, "--"], [/(?<!\\frac|\d|[}.,^_])1(?:[a-z]|\\(?:lambda|mu|times\s*(?:u|x|n)))/, "1x"], [/(^|[^0-9.,}])0[xnk]/, "0x"], [/[a-z)]\^\{?1\}?(?![\d])/, "puissance 1"], [/undefined|NaN|\[object|Infinity/, "valeur manquante"], [/\+\s*\$/, "+ final"], [/\(\+/, "(+"]];
-const COMMANDES = new Set("frac binom sqrt left right in notin subset cap cup setminus varnothing overline forall exists Rightarrow Leftrightarrow iff mapsto to infty mathbb mathcal mathrm mathbf text sum int ln cos sin times cdot cdots ldots pi leqslant geqslant neq equiv approx circ varepsilon alpha lambda mu ell rho varphi Delta theta sup inf max min lim quad qquad preccurlyeq not Id cl pm sim displaystyle dfrac exp Big prime lfloor rfloor beta Longrightarrow leftrightarrow leftarrow prod tan min max begin end lambda big overrightarrow bigl bigr".split(" "));
+const MAUVAIS = [[/[\t\f\v\x08]/, "commande abîmée"], [/\+\s*-/, "+-"], [/-\s*-/, "--"], [/(?<!\\frac|\d|[}.,^_])1(?:[a-z]|\\(?:lambda|mu|times\s*(?:u|x|n)))/, "1x"], [/(^|[^0-9.,}])0[xnk]/, "0x"], [/[a-z)]\^(?:1(?!\d)|\{1\})/, "puissance 1"], [/undefined|NaN|\[object|Infinity/, "valeur manquante"], [/\+\s*\$/, "+ final"], [/\(\+/, "(+"]];
+const COMMANDES = new Set("frac binom sqrt left right in notin subset cap cup setminus varnothing overline forall exists Rightarrow Leftrightarrow iff mapsto to infty mathbb mathcal mathrm mathbf text sum int ln cos sin times cdot cdots ldots pi leqslant geqslant neq equiv approx circ varepsilon alpha lambda mu ell rho varphi Delta theta sup inf max min lim quad qquad preccurlyeq not Id cl pm sim displaystyle dfrac exp Big prime lfloor rfloor beta Longrightarrow leftrightarrow leftarrow prod tan min max begin end lambda big omega Omega arg delta overrightarrow bigl bigr".split(" "));
 function propre(t, ou) {
   if (typeof t !== "string") return;
   for (const f of t.split(/(?<!\\)\$/).filter((_, i) => i % 2)) for (const [, c] of f.matchAll(/\\([a-zA-Z]+)/g)) if (!COMMANDES.has(c)) { echec(ou, "commande inconnue \\" + c, f.slice(0, 160)); return; }

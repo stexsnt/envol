@@ -9,6 +9,8 @@ Aucun serveur, aucun compte, aucune donnée transmise : la progression reste dan
   bijections ; relations, pour MPSI et MP2I seulement), avec le problème « Deux ensembles infinis ont-ils toujours la même taille ? ».
 - Chapitre 2, « Calcul algébrique, trigonométrie » : huit fiches (sommes et produits ; sommes doubles ; binôme ; inégalités ; petits systèmes ;
   cercle ; formules de trigonométrie ; tangente), avec le problème « Des sinus pour additionner les inverses des carrés ».
+- Chapitre 3, « Nombres complexes » : huit fiches (forme algébrique et conjugué ; module ; module 1, Euler et Moivre ; forme trigonométrique ;
+  second degré ; racines n-ièmes ; exponentielle complexe ; géométrie), avec le problème « Le pentagone régulier, de l'algèbre au compas ».
 - Chapitre 5, « Nombres réels et suites » : six fiches (borne supérieure ; limite ; limite monotone et suites adjacentes ; suites extraites ;
   récurrences linéaires ; suites récurrentes u(n+1) = f(u(n))), avec le problème « La méthode de Héron ».
 - Pour chaque fiche : exercices tirés au hasard (appliquer, chercher), exercices à rédiger avec barème, questions de colle. En plus, un calcul du jour.
@@ -33,6 +35,7 @@ Ajouter un chapitre : ses fichiers `cours-x.js`, `exos-x.js`, `problemes-x.js` (
     node tests/numerique.js 200    recalcule les réponses du chapitre 5 à partir des seuls énoncés
     node tests/numerique-raisonnement.js 200    même contrôle pour le chapitre 1
     node tests/numerique-calcul.js 200    même contrôle pour le chapitre 2 (environ une minute)
+    node tests/numerique-complexes.js 200    même contrôle pour le chapitre 3
 
 Chaque envoi sur `main` lance ces contrôles puis met le site en ligne (branche `gh-pages`).
 À chaque publication, augmenter le numéro de `CACHE` dans `sw.js`.

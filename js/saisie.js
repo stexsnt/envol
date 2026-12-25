@@ -37,8 +37,10 @@ const couperTex = t => {
 };
 /* Étapes d'une chaîne d'équivalences : chacune reste entière sur sa ligne quand elle y tient. */
 const etapesTex = l => l.reduce((g, m) => { if (!g.length || /^\\(?:iff|Longleftrightarrow|Rightarrow)(?![a-zA-Z])/.test(m)) g.push([m]); else g[g.length - 1].push(m); return g; }, []);
+/* Fraction en exposant : un cran plus grande, sinon elle est illisible sur téléphone. */
+const agrandirExposants = t => t.replace(/\^\{((?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*)\}/g, (m, x) => `^{${x.replace(/\\frac/g, "\\tfrac")}}`);
 function formule(latex, suite = "") {
-  latex = latex.replace(/\\dots(?![a-zA-Z])/g, "\\ldots").replace(/\\overline(\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})/g, "\\mathord{\\overline$1}");   // MathLive colle les signes à la barre     // MathLive ne connaît pas \dots
+  latex = agrandirExposants(latex).replace(/\\dots(?![a-zA-Z])/g, "\\ldots").replace(/\\overline(\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})/g, "\\mathord{\\overline$1}");   // MathLive colle les signes à la barre     // MathLive ne connaît pas \dots
   if (!ML) return `<code>${esc(latex)}</code>`;
   try {
     const h = /\\(?:frac|binom|sum|prod)(?![a-zA-Z])/.test(latex) ? " haute" : "";     // un peu d'air entre deux lignes de fractions
@@ -52,8 +54,8 @@ function formule(latex, suite = "") {
 }
 /* Texte du contenu (HTML de confiance) avec des formules entre $…$. La ponctuation qui suit une formule reste collée à elle. */
 function rendre(t) {
-  const l = String(t == null ? "" : t).split(/(?<!\\)\$/), ponct = l.map((m, i) => i && i % 2 === 0 ? (m.match(/^(?:\s?[:;!?](?=\s|$)|[.,)»]+(?=\s|$))/) || [""])[0] : "");
-  return l.map((morceau, i) => i % 2 ? formule(morceau, (ponct[i + 1] || "").replace(/^\s/, "&nbsp;")) : insecables(morceau.slice(ponct[i].length))).join("");
+  const l = String(t == null ? "" : t).split(/(?<!\\)\$/), ponct = l.map((m, i) => i && i % 2 === 0 ? (m.match(/^(?:\s?[:;!?](?=\s|$)|[.,)»]+(?=\s|$)|-ièmes?(?![a-z]))/) || [""])[0] : "");
+  return l.map((morceau, i) => i % 2 ? (/^-/.test(ponct[i + 1] || "") ? `<span class="f-ieme">${formule(morceau)}${ponct[i + 1]}</span>` : formule(morceau, (ponct[i + 1] || "").replace(/^\s/, "&nbsp;"))) : insecables(morceau.slice(ponct[i].length))).join("");
 }
 /* Pas de « ? » ni de « : » seul en début de ligne : espace insécable avant la ponctuation double. */
 function insecables(t) { return t.replace(/(\S) (?=[?!:;»](?:[\s<]|$))/g, "$1&nbsp;").replace(/« /g, "«&nbsp;"); }

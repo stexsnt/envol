@@ -22,6 +22,7 @@ const mpsi = () => S.filiere === "mpsi", visible = x => !x.mpsi || mpsi();
 const OUVERTS = {
   raisonnement: { fiches: COURS_RAISONNEMENT, exos: EXOS_RAISONNEMENT, problemes: PROBLEMES_RAISONNEMENT, dit: "Le vocabulaire et les réflexes de toute l'année : écrire une phrase exacte, la nier, choisir un raisonnement, suivre un élément." },
   calcul: { fiches: COURS_CALCUL, exos: EXOS_CALCUL, problemes: PROBLEMES_CALCUL, dit: "La boîte à outils de l'année : sommes, binôme, inégalités, systèmes, trigonométrie. Tout ce qui doit devenir automatique." },
+  complexes: { fiches: COURS_COMPLEXES, exos: EXOS_COMPLEXES, problemes: PROBLEMES_COMPLEXES, dit: "Une seule règle nouvelle, et tout devient plus simple : la trigonométrie, les équations, la géométrie. Si tu n'as pas suivi les maths expertes, commence bien par la première fiche." },
   suites: { fiches: COURS_SUITES, exos: EXOS_SUITES, problemes: PROBLEMES_SUITES, dit: "De la borne supérieure aux suites récurrentes : lis les fiches dans l'ordre, chacune s'appuie sur la précédente." }
 };
 const EXOS = Object.assign({}, ...Object.values(OUVERTS).map(o => o.exos));
@@ -112,6 +113,14 @@ const VIGNETTES = (() => {
     cercle: `<path class="t" d="M50 55H170M110 6V104"/><circle class="b" cx="110" cy="55" r="42"/><path class="m" d="M110 55 142 28V55"/>`,
     formules: `<path class="t" d="M50 92H190"/><circle class="t" cx="70" cy="92" r="78"/><path class="b" d="M70 92 144 68"/><path class="m" d="M70 92 118 30"/>`,
     tangente: `<path class="t" d="M14 55H206M70 6V104M150 6V104"/><path class="b" d="M76 104C80 60 104 58 110 55S140 50 144 6"/><path class="m" d="M94 71 126 39"/>`,
+    plan: `<path class="t" d="M20 55H200M110 6V104"/><path class="b" d="M110 55 160 25"/><path class="m" d="M110 55 160 85M160 25V85"/>`,
+    module: `<path class="t" d="M30 92H200"/><path class="b" d="M40 92 120 72 170 22"/><path class="m" d="M40 92 170 22"/>`,
+    moivre: `<circle class="t" cx="110" cy="55" r="44"/><path class="b" d="M110 55H154M110 55 146 30M110 55 122 13M110 55 91 15"/><path class="m pt" d="M154 55h.1M146 30h.1M122 13h.1M91 15h.1"/>`,
+    produit: `<path class="t" d="M30 92H200M50 104V8"/><path class="b" d="M50 92 120 82M50 92 92 56"/><path class="m" d="M50 92 106 16"/>`,
+    carre: `<path class="t" d="M20 55H200M110 6V104"/><path class="b" d="M110 55 72 22"/><path class="m" d="M84 94 136 16"/>`,
+    polygone: `<circle class="t" cx="110" cy="55" r="46"/><path class="b" d="M156 55 124 11 73 28 73 82 124 99Z"/><path class="m pt" d="M156 55h.1"/>`,
+    expo: `<path class="t" d="M20 98H90M55 104V10M150 55m-44 0a44 44 0 1 0 88 0a44 44 0 1 0-88 0"/><path class="b" d="M70 14V98"/><path class="m" d="M150 55m-24 0a24 24 0 1 0 48 0a24 24 0 1 0-48 0"/>`,
+    rapport: `<path class="b" d="M50 90 170 70"/><path class="m" d="M50 90 104 18"/><path class="t" d="M170 70 104 18M82 85A33 33 0 0 0 70 64"/>`,
     borne: `<path class="t" d="M14 58H206"/><path class="b" d="M40 58H150M40 46V70"/><path class="m" d="M150 30V86"/>`,
     limite: `<path class="t" d="M14 55H206"/><path class="b pt" d="${p(14, n => `M${14 + n * 13.4} ${(55 - 42 * (n % 2 ? -1 : 1) / n).toFixed(1)}h.1`)}"/><path class="m" stroke-dasharray="5 6" d="M14 43H206M14 67H206"/>`,
     adjacentes: `<path class="t" d="M14 55H206"/><path class="b pt" d="${p(12, n => `M${14 + n * 15} ${(55 + 44 / n).toFixed(1)}h.1`)}"/><path class="m pt" d="${p(12, n => `M${14 + n * 15} ${(55 - 40 / n).toFixed(1)}h.1`)}"/>`,

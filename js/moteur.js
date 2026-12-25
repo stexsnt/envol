@@ -333,10 +333,10 @@ function formeAlgebrique(n) {
 }
 /* Forme exponentielle r e^{iθ} : une exponentielle de base e dont l'exposant contient i, éventuellement multipliée par un réel. */
 function formeExponentielle(n) {
-  let s = sansPar(n); if (s.k === "-") s = sansPar(s.a);
+  let s = sansPar(n), neg = false; if (s.k === "-") { neg = true; s = sansPar(s.a); }
   const estExp = m => (m.k === "^" && m.a.k === "v" && m.a.n === "e" && nbLettres(m.b, "i") > 0) || (m.k === "fn" && m.f === "exp");
-  if (estExp(s)) return "";
-  if (s.k === "*" && s.f.filter(estExp).length === 1 && s.f.filter(f => !estExp(f)).every(f => nbLettres(f, "i") === 0)) return "";
+  if (estExp(s)) return neg ? "module-negatif" : "";
+  if (s.k === "*" && s.f.filter(estExp).length === 1 && s.f.filter(f => !estExp(f)).every(f => nbLettres(f, "i") === 0)) return s.f.filter(f => !estExp(f)).reduce((p, f) => p * evalC(f)[0], neg ? -1 : 1) < 0 ? "module-negatif" : "";
   return "exponentielle";
 }
 const procheNum = (a, b) => Math.abs(a - b) <= 1e-8 * (1 + Math.abs(b));
@@ -517,6 +517,7 @@ const MSG_FORME = {
   premiers: "C'est bien égal, mais on attend un produit de nombres premiers (avec des puissances), comme 2^3 × 3 × 5.",
   "un-ln": "C'est bien égal, mais on attend un seul logarithme, de la forme ln(a) : utilise les propriétés de ln.",
   algebrique: "C'est bien le bon nombre, mais on attend la forme algébrique a + ib : développe et regroupe.",
+  "module-negatif": "C'est bien le bon nombre, mais le réel placé devant l'exponentielle doit être positif : c'est le module. Comment écrire −1 avec une exponentielle ?",
   exponentielle: "C'est bien le bon nombre, mais on attend la forme exponentielle r e^{iθ}.",
   "exp-seule": "C'est bien égal, mais on attend une seule exponentielle : utilise les règles de calcul pour regrouper.",
   approchee: "C'est une valeur approchée : on attend la valeur exacte (avec une fraction, une racine carrée ou π)."
@@ -602,7 +603,7 @@ function verifier(att, saisie) {
       }
       for (const e of att.erreurs || []) { try { if (memes(a, vals(e.valeur))) return { etat: e.etat || "faux", msg: e.msg }; } catch (z) { /* ignorée */ } }
       if (a.length === 1 && b.length === 1 && procheC(a[0], [b[0][0], -b[0][1]]) && Math.abs(b[0][1]) > 1e-9) return { etat: "faux", msg: "Presque : c'est le conjugué. Vérifie le signe de la partie imaginaire." };
-      if (b.length > 1 && a.length < b.length && a.every(z => b.some(y => procheC(z, y)))) return { etat: "faux", msg: "Il manque une solution : pense au conjugué." };
+      if (b.length > 1 && a.length < b.length && a.every(z => b.some(y => procheC(z, y)))) return { etat: "faux", msg: att.msgManque || "Ces nombres conviennent, mais il manque au moins une solution." };
       return { etat: "faux", msg: att.msgFaux || "Ce n'est pas le bon nombre." };
     }
     if (att.type === "limite") {             // +∞, −∞ ou un nombre réel
