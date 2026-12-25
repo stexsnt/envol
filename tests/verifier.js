@@ -9,7 +9,7 @@ const M = new Function(src("moteur.js") + src("cours-suites.js") + src("exos-sui
 const { verifier, Alea, COURS_SUITES, EXOS_SUITES, CALCULS, PROBLEMES_SUITES } = M, N = +process.argv[2] || 300;
 let echecs = 0; const vus = new Set();
 const echec = (ou, ...m) => { echecs++; const c = ou.replace(/#.*/, "") + m[0]; if (!vus.has(c)) { vus.add(c); console.log("ECHEC", ou, ...m); } };
-const MAUVAIS = [[/[\t\f\v\x08]/, "commande abîmée"], [/\+\s*-/, "+-"], [/-\s*-/, "--"], [/(?<!\\frac|\d|[}.,^_])1(?:[a-z]|\\(?:lambda|mu|times\s*(?:u|x|n)))/, "1x"], [/(^|[^0-9.,}])0[xnk]/, "0x"], [/undefined|NaN|\[object|Infinity/, "valeur manquante"], [/\+\s*\$/, "+ final"], [/\(\+/, "(+"]];
+const MAUVAIS = [[/[\t\f\v\x08]/, "commande abîmée"], [/\+\s*-/, "+-"], [/-\s*-/, "--"], [/(?<!\\frac|\d|[}.,^_])1(?:[a-z]|\\(?:lambda|mu|times\s*(?:u|x|n)))/, "1x"], [/(^|[^0-9.,}])0[xnk]/, "0x"], [/[a-z)]\^\{?1\}?(?![\d])/, "puissance 1"], [/undefined|NaN|\[object|Infinity/, "valeur manquante"], [/\+\s*\$/, "+ final"], [/\(\+/, "(+"]];
 function propre(t, ou) {
   if (typeof t !== "string") return;
   for (const f of t.split(/(?<!\\)\$/).filter((_, i) => i % 2)) for (const [re, nom] of MAUVAIS) if (re.test(f)) { echec(ou, `écriture « ${nom} » :`, f.slice(0, 200)); return; }

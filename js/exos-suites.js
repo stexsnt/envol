@@ -87,7 +87,7 @@ const EXOS_SUITES = {
       return {
         enonce: T`Soit $X=\left\{1-\frac{${a}}{n+1},\ n\in\mathbb{N}\right\}$. On a $\sup X=1$. Pour $\varepsilon=\frac{1}{${m}}$, quel est le plus petit entier $n$ tel que $1-\frac{${a}}{n+1}>1-\varepsilon$ ?`,
         attendu: NB(a * m, [er(String(a * m - 1), T`Pour ce rang, on obtient exactement $1-\varepsilon$ : l'inégalité est stricte.`), er(String(a * m + 1), T`Presque : tu as peut-être confondu $n$ et $n+1$.`)], { prefixe: "n=" }),
-        indices: [T`Quelle inégalité obtiens-tu sur $\frac{${a}}{n+1}$ ?`, "L'inégalité obtenue sur n est-elle stricte ?"],
+        indices: [T`Quelle inégalité obtiens-tu sur $\frac{${a}}{n+1}$ ?`, T`L'inégalité obtenue sur $n$ est-elle stricte ?`],
         correction: T`$\frac{${a}}{n+1}<\frac{1}{${m}}$ équivaut à $n+1>${a * m}$, c'est-à-dire $n>${a * m - 1}$. Le plus petit entier qui convient est $${a * m}$.`
       };
     } },
@@ -497,7 +497,7 @@ const EXOS_SUITES = {
       return {
         enonce: T`$u_0=${u0}$ et $u_{n+1}=${a}u_n${plus(b)}$. Exprime $u_n$ en fonction de $n$.`,
         attendu: FN(dn + plus(c), [...(u0 !== d && u0 !== 0 ? [er(T`${u0}\times${an}${plus(c)}`, T`C'est $u_n-c$ qui est géométrique : son premier terme est $u_0-c$.`)] : []), er(dn, T`Tu as trouvé $u_n-c$. Il reste à revenir à $u_n$.`)], { prefixe: "u_n=", points: [0, 1, 2, 3, 4, 5] }),
-        indices: ["Quelle est la solution constante c ?", T`Quelle est la nature de la suite $(u_n-c)$ ? Quel est son premier terme ?`],
+        indices: [T`Quelle est la solution constante $c$ ?`, T`Quelle est la nature de la suite $(u_n-c)$ ? Quel est son premier terme ?`],
         correction: T`Solution constante : $c=${a}c${plus(b)}$ donne $c=${c}$. La suite $(u_n${plus(-c)})$ est géométrique de raison $${a}$ et de premier terme $${d}$. Donc $u_n=${dn}${plus(c)}$.`
       };
     } },
@@ -507,7 +507,7 @@ const EXOS_SUITES = {
       return {
         enonce: T`$u_0=${u0}$ et $u_{n+1}=${ta}u_n${tb}$. Quelle est la limite de $(u_n)$ ?`,
         attendu: LIM(c, [er("0", T`C'est $u_n-c$ qui tend vers $0$, pas $u_n$.`), er(texQ(b), "C'est le terme constant de la relation, pas la limite.")]),
-        indices: ["Quelle est la solution constante c ?", T`Que tend à faire $\left(${ta}\right)^n$ ?`],
+        indices: [T`Quelle est la solution constante $c$ ?`, T`Que tend à faire $\left(${ta}\right)^n$ ?`],
         correction: T`La solution constante est $c=${c}$ et $u_n=\left(${ta}\right)^n\times${pn(u0 - c)}${plus(c)}$. Comme $\left|${ta}\right|<1$, $u_n\to${c}$.`
       };
     } },
@@ -723,7 +723,7 @@ const CALCULS = [
       [T`x\,e^{${a}x}`, T`(1+${a}x)e^{${a}x}`, T`e^{${a}x}+x\times${a}e^{${a}x}`],
       [T`\ln(1+${a}x^2)`, T`\frac{${2 * a}x}{1+${a}x^2}`, T`\frac{u'}{u}\text{ avec }u(x)=1+${a}x^2`],
       [T`\frac{x}{x^2+${a}}`, T`\frac{${a}-x^2}{(x^2+${a})^2}`, T`\frac{(x^2+${a})-x\times2x}{(x^2+${a})^2}`],
-      [T`\cos(x^${a})`, T`-${a}x^{${a - 1}}\sin(x^{${a}})`, T`-u'\sin(u)\text{ avec }u(x)=x^{${a}}`]
+      [T`\cos(x^${a})`, T`-${a}x${a === 2 ? "" : `^{${a - 1}}`}\sin(x^{${a}})`, T`-u'\sin(u)\text{ avec }u(x)=x^{${a}}`]
     ]);
     return { enonce: T`Dérive $f(x)=${F[0]}$.`, attendu: FN(F[1], [], { lettre: "x", points: [-1.3, -.6, .4, .9, 1.4], prefixe: "f'(x)=" }), indices: ["Quelle est la forme : produit, quotient, composée ?"], correction: T`$f'(x)=${F[2]}$, donc $f'(x)=${F[1]}$` };
   },
