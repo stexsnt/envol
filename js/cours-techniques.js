@@ -217,7 +217,7 @@ const COURS_TECHNIQUES = [
       texte: T`On passe par les complexes : $e^{ax}\cos(bx)$ est la partie réelle de $e^{(a+ib)x}$. Pour un sinus, on prend la partie imaginaire.`,
       exemple: T`Trouver une primitive de $e^x\cos(2x)$.`,
       etapes: [
-        ["Intégrer l'exponentielle", T`Une primitive de $e^{(1+2i)x}$ est $\frac{e^{(1+2i)x}}{1+2i}=\frac{1-2i}{5}\,e^x\left(\cos(2x)+i\sin(2x)\right)$.`],
+        ["Intégrer l'exponentielle", T`Une primitive de $e^{(1+2i)x}$ est $\frac{e^{(1+2i)x}}{1+2i}$, soit $\frac{1-2i}{5}\,e^x\left(\cos(2x)+i\sin(2x)\right)$.`],
         ["Prendre la partie réelle", T`$\frac{e^x}{5}\left(\cos(2x)+2\sin(2x)\right)$.`]
       ] },
     { type: "pieges", items: [
@@ -330,7 +330,7 @@ const COURS_TECHNIQUES = [
 {
   id: "ordre-deux", num: "4.8", titre: "Équations différentielles d'ordre 2", court: "Ordre 2", duree: 45,
   accroche: T`Un ressort, un pendule, un circuit électrique : la même équation. Et la même surprise : c'est un trinôme qui décide si le système oscille ou revient au repos sans osciller.`,
-  avant: [["Équations du second degré dans ℂ", "complexes-equations"], [T`Équations différentielles $y'=ay+b$`, "equations-diff"]],
+  avant: [[T`Équations du second degré dans $\mathbb{C}$`, "complexes-equations"], [T`Équations différentielles $y'=ay+b$`, "equations-diff"]],
   vignette: "oscillateur",
   blocs: [
     { type: "def", titre: "Équation à coefficients constants", figure: "oscillateur",
