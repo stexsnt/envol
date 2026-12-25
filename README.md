@@ -11,6 +11,9 @@ Aucun serveur, aucun compte, aucune donnée transmise : la progression reste dan
   cercle ; formules de trigonométrie ; tangente), avec le problème « Des sinus pour additionner les inverses des carrés ».
 - Chapitre 3, « Nombres complexes » : huit fiches (forme algébrique et conjugué ; module ; module 1, Euler et Moivre ; forme trigonométrique ;
   second degré ; racines n-ièmes ; exponentielle complexe ; géométrie), avec le problème « Le pentagone régulier, de l'algèbre au compas ».
+- Chapitre 4, « Dérivées, primitives, équations différentielles » : huit fiches (étude de fonction ; logarithmes et puissances ; arcsin, arccos, arctan ;
+  ch et sh, avec th en MPSI et MP2I ; primitives ; intégration par parties et changement de variable ; équations d'ordre 1 ; d'ordre 2),
+  avec le problème « Pousser une balançoire au bon rythme ».
 - Chapitre 5, « Nombres réels et suites » : six fiches (borne supérieure ; limite ; limite monotone et suites adjacentes ; suites extraites ;
   récurrences linéaires ; suites récurrentes u(n+1) = f(u(n))), avec le problème « La méthode de Héron ».
 - Pour chaque fiche : exercices tirés au hasard (appliquer, chercher), exercices à rédiger avec barème, questions de colle. En plus, un calcul du jour.
@@ -36,6 +39,7 @@ Ajouter un chapitre : ses fichiers `cours-x.js`, `exos-x.js`, `problemes-x.js` (
     node tests/numerique-raisonnement.js 200    même contrôle pour le chapitre 1
     node tests/numerique-calcul.js 200    même contrôle pour le chapitre 2 (environ une minute)
     node tests/numerique-complexes.js 200    même contrôle pour le chapitre 3
+    node tests/numerique-techniques.js 200    même contrôle pour le chapitre 4
 
 Chaque envoi sur `main` lance ces contrôles puis met le site en ligne (branche `gh-pages`).
 À chaque publication, augmenter le numéro de `CACHE` dans `sw.js`.

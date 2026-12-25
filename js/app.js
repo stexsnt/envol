@@ -23,6 +23,7 @@ const OUVERTS = {
   raisonnement: { fiches: COURS_RAISONNEMENT, exos: EXOS_RAISONNEMENT, problemes: PROBLEMES_RAISONNEMENT, dit: "Le vocabulaire et les réflexes de toute l'année : écrire une phrase exacte, la nier, choisir un raisonnement, suivre un élément." },
   calcul: { fiches: COURS_CALCUL, exos: EXOS_CALCUL, problemes: PROBLEMES_CALCUL, dit: "La boîte à outils de l'année : sommes, binôme, inégalités, systèmes, trigonométrie. Tout ce qui doit devenir automatique." },
   complexes: { fiches: COURS_COMPLEXES, exos: EXOS_COMPLEXES, problemes: PROBLEMES_COMPLEXES, dit: "Une seule règle nouvelle, et tout devient plus simple : la trigonométrie, les équations, la géométrie. Si tu n'as pas suivi les maths expertes, commence bien par la première fiche." },
+  techniques: { fiches: COURS_TECHNIQUES, exos: EXOS_TECHNIQUES, problemes: PROBLEMES_TECHNIQUES, dit: "Des méthodes de calcul qui serviront toute l'année, en maths comme en physique : étudier, intégrer, résoudre une équation dont l'inconnue est une fonction." },
   suites: { fiches: COURS_SUITES, exos: EXOS_SUITES, problemes: PROBLEMES_SUITES, dit: "De la borne supérieure aux suites récurrentes : lis les fiches dans l'ordre, chacune s'appuie sur la précédente." }
 };
 const EXOS = Object.assign({}, ...Object.values(OUVERTS).map(o => o.exos));
@@ -31,7 +32,7 @@ const CHAPITRES = [
   { id: "raisonnement", nom: "Raisonnement et ensembles", dom: "base", s: 1, x: 150, y: 580 },
   { id: "calcul", nom: "Calcul algébrique, trigonométrie", dom: "base", s: 1, x: 310, y: 652 },
   { id: "complexes", nom: "Nombres complexes", dom: "algebre", s: 1, x: 420, y: 475 },
-  { id: "techniques", nom: "Dérivées, primitives, équations différentielles", dom: "analyse", s: 1, x: 430, y: 590 },
+  { id: "techniques", nom: "Dérivées, primitives, équations différentielles", dom: "analyse", s: 1, x: 430, y: 578 },
   { id: "suites", nom: "Nombres réels et suites", dom: "analyse", s: 1, x: 575, y: 525 },
   { id: "fonctions", nom: "Limites, continuité, dérivabilité", dom: "analyse", s: 1, x: 730, y: 455 },
   { id: "arithmetique", nom: "Arithmétique", dom: "algebre", s: 1, x: 740, y: 305 },
@@ -121,6 +122,14 @@ const VIGNETTES = (() => {
     polygone: `<circle class="t" cx="110" cy="55" r="46"/><path class="b" d="M156 55 124 11 73 28 73 82 124 99Z"/><path class="m pt" d="M156 55h.1"/>`,
     expo: `<path class="t" d="M20 98H90M55 104V10M150 55m-44 0a44 44 0 1 0 88 0a44 44 0 1 0-88 0"/><path class="b" d="M70 14V98"/><path class="m" d="M150 55m-24 0a24 24 0 1 0 48 0a24 24 0 1 0-48 0"/>`,
     rapport: `<path class="b" d="M50 90 170 70"/><path class="m" d="M50 90 104 18"/><path class="t" d="M170 70 104 18M82 85A33 33 0 0 0 70 64"/>`,
+    etude: `<path class="t" d="M14 55H206M110 6V104"/><path class="b" d="M14 63C50 66 78 96 92 82S124 28 142 22 184 40 206 46"/><path class="m" d="M112 21H172"/>`,
+    puissance: `<path class="t" d="M30 98H206M40 104V8"/><path class="b" d="M40 98C90 96 130 76 156 8M40 98C44 50 110 30 200 22"/><path class="m" d="M40 98 166 8"/>`,
+    arctan: `<path class="t" d="M14 55H206M110 6V104"/><path class="m" stroke-dasharray="5 6" d="M14 18H206M14 92H206"/><path class="b" d="M14 86C70 82 92 76 110 55S150 28 206 24"/>`,
+    hyperbolique: `<path class="t" d="M14 98H206M110 104V6"/><path class="b" d="M36 10C60 66 90 74 110 74S160 66 184 10"/><path class="m pt" d="M110 74h.1M36 10h.1M184 10h.1"/>`,
+    primitive: `<path class="t" d="M20 98H206M30 104V8"/><path class="b" d="M30 80C70 20 110 100 200 40"/><path class="m" d="M30 58C70-2 110 78 200 18"/>`,
+    changement: `<path class="t" d="M14 98H206"/><path class="b" d="M24 98V80H50V98M50 80V66H76V98M76 66V52H102V98"/><path class="m" d="M122 98V72H130V98M130 72V52H150V98M150 52V34H186V98"/>`,
+    champ: `<path class="t" d="M30 98H206M40 104V8"/><path class="t" d="M54 24 70 40M54 56H74M54 84 70 74M96 34 114 46M96 56H116M96 80 114 70M140 42 158 48M140 56H160M140 72 158 66"/><path class="b" d="M40 10C64 44 110 54 206 55"/><path class="m" d="M40 100C64 68 110 58 206 56"/>`,
+    oscillateur: `<path class="t" d="M14 55H206"/><path class="b" d="M14 12${p(60, n => `L${14 + n * 3.2} ${(55 - 43 * .965 ** n * Math.cos(n * .34)).toFixed(1)}`)}"/><path class="m" stroke-dasharray="5 6" d="M14 12${p(30, n => `L${14 + n * 6.4} ${(55 - 43 * .965 ** (2 * n)).toFixed(1)}`)}"/>`,
     borne: `<path class="t" d="M14 58H206"/><path class="b" d="M40 58H150M40 46V70"/><path class="m" d="M150 30V86"/>`,
     limite: `<path class="t" d="M14 55H206"/><path class="b pt" d="${p(14, n => `M${14 + n * 13.4} ${(55 - 42 * (n % 2 ? -1 : 1) / n).toFixed(1)}h.1`)}"/><path class="m" stroke-dasharray="5 6" d="M14 43H206M14 67H206"/>`,
     adjacentes: `<path class="t" d="M14 55H206"/><path class="b pt" d="${p(12, n => `M${14 + n * 15} ${(55 + 44 / n).toFixed(1)}h.1`)}"/><path class="m pt" d="${p(12, n => `M${14 + n * 15} ${(55 - 40 / n).toFixed(1)}h.1`)}"/>`,

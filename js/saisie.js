@@ -92,6 +92,15 @@ if (ML && typeof MathfieldElement !== "undefined") {
         ["[1]", "[2]", "[3]", "[4]", "[5]", "[6]", "[7]", "[8]", "[9]", "[0]"],
         [{ latex: "\\times", insert: "\\times" }, { label: ",", insert: "{,}" }, t(";"), "[left]", "[right]", "[return]", "[hide-keyboard]"]
       ]
+    }, {
+      label: "arctan, ch", tooltip: "Fonctions réciproques, fonctions hyperboliques, valeur absolue",
+      rows: [
+        [{ latex: "\\arctan", insert: "\\arctan(#?)", class: "small", width: 1.5 }, { latex: "\\arcsin", insert: "\\arcsin(#?)", class: "small", width: 1.5 }, { latex: "\\arccos", insert: "\\arccos(#?)", class: "small", width: 1.5 }, { latex: "\\ln", insert: "\\ln(#?)" }, { latex: "|x|", insert: "\\left|#?\\right|" }, "[backspace]"],
+        [{ latex: "\\operatorname{ch}", insert: "\\operatorname{ch}(#?)" }, { latex: "\\operatorname{sh}", insert: "\\operatorname{sh}(#?)" }, { latex: "\\operatorname{th}", insert: "\\operatorname{th}(#?)" }, { latex: "e^{\\square}", insert: "e^{#?}" }, { latex: "\\sqrt{\\square}", insert: "\\sqrt{#?}" }, { latex: "\\pi", insert: "\\pi" }],
+        [t("x"), t("t"), { latex: "x^{\\square}", insert: "#@^{#?}", class: "small" }, { latex: "\\frac{\\square}{\\square}", insert: "\\frac{#@}{#?}", class: "small" }, "[(]", "[)]", "[+]", "[-]"],
+        ["[1]", "[2]", "[3]", "[4]", "[5]", "[6]", "[7]", "[8]", "[9]", "[0]"],
+        [{ latex: "\\times", insert: "\\times" }, t(";"), "[left]", "[right]", "[return]", "[hide-keyboard]"]
+      ]
     }];
     mathVirtualKeyboard.editToolbar = "none";
   } catch (e) { /* clavier virtuel par défaut */ }
