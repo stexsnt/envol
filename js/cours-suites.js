@@ -14,9 +14,6 @@
    ecran: true (bloc) et suiteEcran: true (phrase qui commente la figure) : absents de la version A4.
    Texte : HTML de confiance, formules entre $…$. */
 
-const T = String.raw;
-const TREMPLIN = "https://stexsnt.github.io/tremplin/#/cap/";
-
 const COURS_SUITES = [
 /* ================================================================== 5.1 */
 {

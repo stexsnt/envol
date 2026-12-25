@@ -2,7 +2,7 @@
    et on compare à la réponse attendue. Une erreur de raisonnement dans un générateur se voit ici.
    Usage : node tests/numerique.js 200 */
 const fs = require("fs"), path = require("path"), src = f => fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8");
-const { Alea, EXOS_SUITES: E, CALCULS, evalNum, lire } = new Function(src("moteur.js") + src("cours-suites.js") + src("exos-suites.js") + "\nreturn { Alea, EXOS_SUITES, CALCULS, evalNum, lire };")();
+const { Alea, EXOS_SUITES: E, CALCULS, evalNum, lire } = new Function(src("moteur.js") + src("outils.js") + src("cours-suites.js") + src("exos-suites.js") + "\nreturn { Alea, EXOS_SUITES, CALCULS, evalNum, lire };")();
 const K = +process.argv[2] || 200; let ko = 0, faits = 0;
 const v = (t, x, n) => evalNum(lire(t.replace(/\\,/g, "")), x || null, n || 0), dit = (n, q, m) => { ko++; if (ko < 15) console.log("ECART", n, "|", q.enonce, "| attendu", q.attendu.valeur, "|", m); };
 const proche = (a, b, e = 1e-6) => Math.abs(a - b) <= e * (1 + Math.abs(b));

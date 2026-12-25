@@ -18,16 +18,21 @@ function sauver() { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch 
 const mpsi = () => S.filiere === "mpsi", visible = x => !x.mpsi || mpsi();
 
 /* ---------- Contenu ---------- */
-const FICHES = COURS_SUITES, fiche = id => FICHES.find(f => f.id === id);
-/* Chapitres dans l'ordre du programme ; x et y : position sur la carte (1440 × 720). fiches : chapitre ouvert. */
+/* Chapitres ouverts. Pour en ajouter un : ses trois fichiers (cours, exos, problemes), puis une ligne ici. */
+const OUVERTS = {
+  raisonnement: { fiches: COURS_RAISONNEMENT, exos: EXOS_RAISONNEMENT, problemes: PROBLEMES_RAISONNEMENT, dit: "Le vocabulaire et les réflexes de toute l'année : écrire une phrase exacte, la nier, choisir un raisonnement, suivre un élément." },
+  suites: { fiches: COURS_SUITES, exos: EXOS_SUITES, problemes: PROBLEMES_SUITES, dit: "De la borne supérieure aux suites récurrentes : lis les fiches dans l'ordre, chacune s'appuie sur la précédente." }
+};
+const EXOS = Object.assign({}, ...Object.values(OUVERTS).map(o => o.exos));
+/* Chapitres dans l'ordre du programme ; x et y : position sur la carte (1440 × 720). */
 const CHAPITRES = [
-  { id: "raisonnement", nom: "Raisonnement et ensembles", dom: "base", s: 1, x: 165, y: 610 },
-  { id: "calcul", nom: "Calcul algébrique, trigonométrie", dom: "base", s: 1, x: 290, y: 650 },
+  { id: "raisonnement", nom: "Raisonnement et ensembles", dom: "base", s: 1, x: 150, y: 580 },
+  { id: "calcul", nom: "Calcul algébrique, trigonométrie", dom: "base", s: 1, x: 310, y: 652 },
   { id: "complexes", nom: "Nombres complexes", dom: "algebre", s: 1, x: 420, y: 475 },
   { id: "techniques", nom: "Dérivées, primitives, équations différentielles", dom: "analyse", s: 1, x: 430, y: 590 },
-  { id: "suites", nom: "Nombres réels et suites", dom: "analyse", s: 1, x: 575, y: 525, fiches: FICHES.map(f => f.id) },
+  { id: "suites", nom: "Nombres réels et suites", dom: "analyse", s: 1, x: 575, y: 525 },
   { id: "fonctions", nom: "Limites, continuité, dérivabilité", dom: "analyse", s: 1, x: 730, y: 455 },
-  { id: "arithmetique", nom: "Arithmétique", dom: "algebre", s: 1, x: 740, y: 305, mpsi: true },
+  { id: "arithmetique", nom: "Arithmétique", dom: "algebre", s: 1, x: 740, y: 305 },
   { id: "structures", nom: "Structures algébriques", dom: "algebre", s: 1, x: 890, y: 225, mpsi: true },
   { id: "matrices", nom: "Matrices et systèmes", dom: "lineaire", s: 1, x: 590, y: 645 },
   { id: "polynomes", nom: "Polynômes", dom: "algebre", s: 1, x: 575, y: 395 },
@@ -41,6 +46,9 @@ const CHAPITRES = [
   { id: "series", nom: "Séries", dom: "analyse", s: 2, x: 1160, y: 225 },
   { id: "deux-variables", nom: "Fonctions de deux variables", dom: "analyse", s: 2, x: 1300, y: 145 }
 ];
+CHAPITRES.forEach((c, i) => { c.num = i + 1; Object.assign(c, OUVERTS[c.id]); if (c.fiches) c.fiches.forEach(f => { f.chap = c; }); });
+const ouverts = () => CHAPITRES.filter(c => c.fiches), fichesDe = c => c.fiches.filter(visible);
+const FICHES = () => ouverts().flatMap(fichesDe), fiche = id => ouverts().flatMap(c => c.fiches).find(f => f.id === id);
 const NOM_DOM = { analyse: "Analyse", algebre: "Algèbre", lineaire: "Algèbre linéaire", proba: "Probabilités" };
 
 /* ---------- Progression : cinq niveaux et révisions espacées ---------- */
@@ -50,7 +58,7 @@ const niveauF = id => (S.f[id] && S.f[id].b) || 0;
 function statut(id) { const s = S.f[id]; return !s ? "alire" : s.b >= 5 ? "consolidee" : s.b >= 3 ? "acquise" : s.lue || s.n ? "encours" : "alire"; }
 const NOM_STATUT = { alire: "À lire", encours: "En cours", acquise: "Acquise", consolidee: "Consolidée" };
 const aReviser = id => { const s = S.f[id]; return !!(s && s.b >= 3 && s.next && s.next <= aujourdhui()); };
-const dues = () => FICHES.map(f => f.id).filter(aReviser);
+const dues = () => FICHES().map(f => f.id).filter(aReviser);
 function noter(id, qualite) {
   const s = suivi(id), b = s.b || 0; s.n = (s.n || 0) + 1; if (qualite !== "echec") s.ok = (s.ok || 0) + 1;
   if (qualite === "franc") {
@@ -65,7 +73,7 @@ const jauge = id => `<span class="jauge" role="img" aria-label="Niveau ${niveauF
 
 /* ---------- Morceaux d'interface ---------- */
 const triangle = `<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 2.5 24 22H2Z"/></svg>`;
-const etatChap = c => !c.fiches ? "ferme" : c.fiches.every(id => niveauF(id) >= 3) ? "acquis" : "ouvert";
+const etatChap = c => !c.fiches ? "ferme" : fichesDe(c).every(f => niveauF(f.id) >= 3) ? "acquis" : "ouvert";
 /* Chemin lissé qui passe par les sommets d'un domaine. */
 function chemin(pts) {
   let d = `M${pts[0]}`;
@@ -73,21 +81,28 @@ function chemin(pts) {
   return d;
 }
 function carte() {
-  const l = CHAPITRES.filter(visible), pts = d => l.filter(c => c.dom === d).map(c => [c.x, c.y]).sort((a, b) => a[0] - b[0]), R = [165, 610], K = [290, 650];
-  const traces = [["base", [[40, 672], R, K]], ["analyse", [K, ...pts("analyse")]], ["algebre", [R, ...pts("algebre")]], ["lineaire", [K, [430, 684], ...pts("lineaire")]], ["proba", [[800, 678], ...pts("proba")]]];
+  const l = CHAPITRES.filter(visible), pts = d => l.filter(c => c.dom === d).map(c => [c.x, c.y]).sort((a, b) => a[0] - b[0]), R = [150, 580], K = [310, 652];
+  const traces = [["base", [[30, 655], R, K]], ["analyse", [K, ...pts("analyse")]], ["algebre", [R, ...pts("algebre")]], ["lineaire", [K, [430, 684], ...pts("lineaire")]], ["proba", [[800, 678], ...pts("proba")]]];
   return `<div class="massif"><svg viewBox="0 0 1440 720" preserveAspectRatio="none" aria-hidden="true">
     <path class="r1" d="M0 640C180 560 260 520 420 420C560 330 640 240 800 180C980 110 1090 20 1160 0C1240 -35 1330 -180 1380 -460H1440V720H0Z"/><path class="r2" d="M170 720C330 650 420 600 560 500C700 400 790 330 930 270C1090 200 1180 90 1260 0C1320 -60 1380 -200 1410 -460H1440V720Z"/><path class="r3" d="M520 720C660 660 760 590 880 500C1010 400 1110 340 1230 260C1330 190 1390 110 1440 40V720Z"/><path class="r4" d="M900 720C1010 650 1090 580 1190 490C1290 400 1370 330 1440 250V720Z"/>
     <g class="courbes"><path d="M60 660C220 585 330 540 480 440C620 345 700 270 850 215C1010 155 1120 50 1200 0"/><path d="M290 720C440 640 540 580 660 490C800 385 880 340 1020 270C1160 195 1270 95 1340 0"/><path d="M400 720C560 645 650 585 770 495C900 395 1000 345 1130 265C1260 180 1350 80 1410 0"/><path d="M660 720C790 650 880 585 990 495C1110 395 1210 330 1320 250C1380 205 1420 165 1440 140"/><path d="M780 720C900 650 980 585 1090 495C1200 400 1290 335 1440 190"/><path d="M1040 720C1140 650 1230 570 1310 490C1360 440 1400 400 1440 370"/></g>
     ${traces.map(([d, p]) => `<path class="chemin d-${d}" d="${chemin(p)}"/>`).join("")}</svg>
-    ${l.map(c => { const e = etatChap(c), st = `class="sommet ${e} d-${c.dom}" style="left:${c.x / 14.4}%;top:${c.y / 7.2}%"`; return c.fiches ? `<a ${st} href="#/fiches">${triangle}<span>${c.nom}</span></a>` : `<div ${st}>${triangle}<span>${c.nom}</span></div>`; }).join("")}
+    ${l.map(c => { const e = etatChap(c), st = `class="sommet ${e} d-${c.dom}" style="left:${c.x / 14.4}%;top:${c.y / 7.2}%"`; return c.fiches ? `<a ${st} href="#/fiches/${c.id}">${triangle}<span>${c.nom}</span></a>` : `<div ${st}>${triangle}<span>${c.nom}</span></div>`; }).join("")}
     <p class="repere-carte" style="left:1.6%;bottom:.8%">Terminale</p><p class="repere-carte" style="right:2%;top:6%">Vers la deuxième année</p></div>
   <div class="legende">${Object.entries(NOM_DOM).map(([d, n]) => `<span class="d-${d}"><i></i>${n}</span>`).join("")}<p>Triangle doré : chapitre ouvert. Vide : en préparation. Plein : acquis.</p></div>
-  <div class="sentier">${[1, 2].map(s => `<h2>${s === 1 ? "Premier semestre" : "Second semestre"}</h2><ol>${l.filter(c => c.s === s).map(c => { const e = etatChap(c); return `<li class="d-${c.dom} ${e}">${triangle}${c.fiches ? `<a href="#/fiches">${c.nom}</a>` : `<span>${c.nom}</span>`}</li>`; }).join("")}</ol>`).join("")}<p class="doux">Triangle doré : chapitre ouvert. Vide : en préparation.</p></div>`;
+  <div class="sentier">${[1, 2].map(s => `<h2>${s === 1 ? "Premier semestre" : "Second semestre"}</h2><ol>${l.filter(c => c.s === s).map(c => { const e = etatChap(c); return `<li class="d-${c.dom} ${e}">${triangle}${c.fiches ? `<a href="#/fiches/${c.id}">${c.nom}</a>` : `<span>${c.nom}</span>`}</li>`; }).join("")}</ol>`).join("")}<p class="doux">Triangle doré : chapitre ouvert. Vide : en préparation.</p></div>`;
 }
 /* Petits dessins des cartes de fiches. */
 const VIGNETTES = (() => {
   const p = (n, f) => Array.from({ length: n }, (_, k) => f(k + 1)).join("");
   return {
+    logique: `<path class="t" d="M50 20H170M50 55H170M50 90H170M75 8V102M110 8V102M145 8V102"/><path class="b pt" d="M75 55h.1M110 90h.1M145 20h.1M75 90h.1"/><path class="m pt" d="M110 55h.1M145 55h.1"/>`,
+    raisonnements: `<path class="t" d="M14 90H206"/><path class="b" d="M26 90C60 90 66 24 100 24H194M182 14 196 24 182 34"/><path class="m" d="M194 74H112M124 64 110 74 124 84"/>`,
+    recurrences: `<path class="t" d="M14 92H206"/><path class="b" d="M30 92V34M56 92V34M82 92V34M108 92V34"/><path class="m" d="M134 92 152 38M162 92 188 46"/>`,
+    ensembles: `<circle class="t" cx="88" cy="55" r="38"/><circle class="b" cx="88" cy="55" r="38"/><circle class="m" cx="132" cy="55" r="38"/>`,
+    applications: `<path class="t" d="M20 96H206M30 104V8"/><path class="b" d="M44 20C70 120 110 120 190 14"/><path class="m" d="M84 96H140M30 52V80"/>`,
+    bijections: `<path class="t" d="M60 10V100M160 10V100"/><path class="b pt" d="M60 25h.1M60 55h.1M60 85h.1"/><path class="m pt" d="M160 25h.1M160 55h.1M160 85h.1"/><path class="b" d="M70 27 150 53M70 53 150 27M70 85H150"/>`,
+    relations: `<path class="t" d="M14 28H206M14 55H206M14 82H206"/><path class="b pt" d="M30 28h.1M84 28h.1M138 28h.1M192 28h.1M48 55h.1M102 55h.1M156 55h.1"/><path class="m pt" d="M66 82h.1M120 82h.1M174 82h.1"/>`,
     borne: `<path class="t" d="M14 58H206"/><path class="b" d="M40 58H150M40 46V70"/><path class="m" d="M150 30V86"/>`,
     limite: `<path class="t" d="M14 55H206"/><path class="b pt" d="${p(14, n => `M${14 + n * 13.4} ${(55 - 42 * (n % 2 ? -1 : 1) / n).toFixed(1)}h.1`)}"/><path class="m" stroke-dasharray="5 6" d="M14 43H206M14 67H206"/>`,
     adjacentes: `<path class="t" d="M14 55H206"/><path class="b pt" d="${p(12, n => `M${14 + n * 15} ${(55 + 44 / n).toFixed(1)}h.1`)}"/><path class="m pt" d="${p(12, n => `M${14 + n * 15} ${(55 - 40 / n).toFixed(1)}h.1`)}"/>`,
@@ -97,10 +112,12 @@ const VIGNETTES = (() => {
   };
 })();
 const carteFiche = f => `<li><a class="vignette st-${statut(f.id)}" href="#/fiche/${f.id}"><span class="vig-tete"><b>${f.num}</b><span>${NOM_STATUT[statut(f.id)]}</span></span><svg viewBox="0 0 220 110" aria-hidden="true">${VIGNETTES[f.vignette]}</svg><span class="vig-nom">${rendre(f.titre)}</span></a></li>`;
-const listeFiches = () => `<h2 class="titre-chap">Chapitre 5. Nombres réels et suites</h2><ul class="fiches">${FICHES.map(carteFiche).join("")}</ul>`;
+const listeFiches = c => `<h2 class="titre-chap">Chapitre ${c.num}. ${c.nom}</h2><ul class="fiches">${fichesDe(c).map(carteFiche).join("")}</ul>`;
+/* La dernière fiche commencée et pas encore acquise, sinon la première à lire après la plus avancée du même chapitre. */
+const ficheEnCours = () => { const l = FICHES(); return l.find(x => statut(x.id) === "encours") || l.find(x => statut(x.id) === "alire" && x.chap.fiches.some(f => S.f[f.id])) || l.find(x => statut(x.id) === "alire"); };
 function etapeSuivante() {
   const d = dues(); if (d.length) return { lien: "#/revision", txt: `Réviser : ${pluriel(d.length, "fiche")}` };
-  const f = FICHES.find(x => statut(x.id) === "encours") || FICHES.find(x => statut(x.id) === "alire");
+  const f = ficheEnCours();
   if (!f) return { lien: "#/colle", txt: "Passer une colle blanche" };
   const deja = Object.keys(S.f).length; return { lien: `#/fiche/${f.id}`, txt: `${statut(f.id) === "encours" ? "Reprendre" : deja ? "Continuer" : "Commencer"} : ${f.court.toLowerCase()}` };
 }
@@ -108,24 +125,25 @@ function etapeSuivante() {
 /* ---------- Pages ---------- */
 const V = {};
 V.accueil = z => {
-  const e = etapeSuivante();
+  const e = etapeSuivante(), f = ficheEnCours(), c = f ? f.chap : ouverts()[0];
   z.innerHTML = `<section class="releve"><div class="releve-texte"><h1>Après le tremplin, l'envol</h1>
     <p>Les maths de première année de prépa : une fiche par notion, des exercices qui répondent à tes erreurs, et une carte pour voir ce qui mène à quoi.</p>
     <div class="actions"><a class="btn" href="${e.lien}">${e.txt}</a></div></div>${carte()}</section>
-  <section class="bande"><div class="tete-bande"><h2>Une fiche, une notion, une page</h2><p>Chaque fiche donne les définitions, les théorèmes, les démonstrations à connaître, une méthode et les pièges. Elle s'imprime sur une feuille A4, recto verso.</p></div>${listeFiches()}</section>
+  <section class="bande"><div class="tete-bande"><h2>Une fiche, une notion, une page</h2><p>Chaque fiche donne les définitions, les théorèmes, les démonstrations à connaître, une méthode et les pièges. Elle s'imprime sur une feuille A4, recto verso.</p></div>${listeFiches(c)}<div class="actions"><a class="btn secondaire" href="#/fiches">Tous les chapitres ouverts</a></div></section>
   <section class="bande nuit"><h2>Quatre façons de s'entraîner</h2>${voies()}</section>
-  <section class="bande rose"><div class="duo"><h2>Un point de terminale qui résiste ? Retour au tremplin</h2><div><p>Chaque fiche indique ce qu'il faut savoir avant de commencer, avec un lien vers la capacité correspondante de Tremplin : une fiche méthode, un exercice guidé, puis tu reviens ici.</p><div class="actions"><a class="btn contour" href="${TREMPLIN}limites-suites">Revoir les limites de suites</a></div></div></div></section>`;
+  <section class="bande rose"><div class="duo"><h2>Un point de terminale qui résiste ? Retour au tremplin</h2><div><p>Chaque fiche indique ce qu'il faut savoir avant de commencer, avec un lien vers la capacité correspondante de Tremplin : une fiche méthode, un exercice guidé, puis tu reviens ici.</p><div class="actions"><a class="btn contour" href="${TREMPLIN}recurrence">Revoir la récurrence</a><a class="btn contour" href="${TREMPLIN}limites-suites">Revoir les limites de suites</a></div></div></div></section>`;
 };
 const voies = (h = "h3") => `<div class="voies">
   <div class="voie"><${h}>Calcul du jour</${h}><p>Six calculs sans calculatrice, corrigés aussitôt. Les mêmes pour tout le monde ce jour-là.</p><p class="ex-voie">${formule(T`\sum_{k=1}^{n}k(k+1)=\ ?`)}</p><a class="btn or" href="#/calcul">Calculer</a></div>
   <div class="voie"><${h}>Exercices</${h}><p>Trois niveaux : appliquer, chercher, rédiger. Un message pour chaque erreur classique.</p><p class="ex-voie">${formule(T`u_{n+1}=\sqrt{2+u_n}`)}</p><a class="btn or" href="#/entrainement">Choisir une fiche</a></div>
   <div class="voie"><${h}>Colle blanche</${h}><p>Une question de cours tirée au sort, puis un exercice, chronomètre en main.</p><p class="ex-voie">Énoncer et démontrer le théorème des suites adjacentes.</p><a class="btn or" href="#/colle">Passer une colle</a></div>
-  <div class="voie"><${h}>Problème</${h}><p>Un problème original, dans l'esprit des écrits, avec un barème pour s'évaluer.</p><p class="ex-voie">La méthode de Héron : calculer une racine, très vite.</p><a class="btn or" href="#/probleme/heron">Ouvrir le problème</a></div></div>`;
-V.fiches = z => {
-  const v = CHAPITRES.filter(visible).filter(c => !c.fiches);
-  z.innerHTML = `<div class="page large"><h1>Fiches de cours</h1><p class="chapo">Le site se construit chapitre par chapitre. Le chapitre 5 est ouvert : lis les fiches dans l'ordre, chacune s'appuie sur la précédente.</p>${listeFiches()}
-    <div class="actions"><a class="btn secondaire" href="#/probleme/heron">Le problème du chapitre</a><a class="btn secondaire" href="#/colle">Passer une colle blanche</a></div>
-    <h2 class="titre-chap">En préparation</h2><p class="doux" style="max-width:60em;margin-top:.8rem">${v.map(c => c.nom).join(" · ")}</p></div>`;
+  <div class="voie"><${h}>Problème</${h}><p>Un problème original, dans l'esprit des écrits, avec un barème pour s'évaluer.</p><p class="ex-voie">Deux ensembles infinis ont-ils toujours la même taille ?</p><a class="btn or" href="#/probleme">Choisir un problème</a></div></div>`;
+const pbDe = c => c.problemes.map(p => `<a class="btn secondaire" href="#/probleme/${p.id}">Le problème du chapitre</a>`).join("");
+V.fiches = (z, id) => {
+  const c = ouverts().find(x => x.id === id), v = CHAPITRES.filter(visible).filter(x => !x.fiches);
+  if (c) { z.innerHTML = `<div class="page large"><p class="fil"><a href="#/fiches">Tous les chapitres</a></p><h1>${c.nom}</h1><p class="chapo">${c.dit}</p>${listeFiches(c)}<div class="actions">${pbDe(c)}<a class="btn secondaire" href="#/colle/${c.id}">Passer une colle blanche</a></div></div>`; return; }
+  z.innerHTML = `<div class="page large"><h1>Fiches de cours</h1><p class="chapo">Le site se construit chapitre par chapitre. Dans un chapitre, lis les fiches dans l'ordre : chacune s'appuie sur les précédentes.</p>${ouverts().map(listeFiches).join("")}
+    <h2 class="titre-chap">En préparation</h2><p class="doux" style="max-width:60em;margin-top:.8rem">${v.map(x => x.nom).join(" · ")}</p></div>`;
 };
 
 /* ---------- Une fiche ---------- */
@@ -133,7 +151,7 @@ const etiqMpsi = b => b.mpsi ? `<span class="etiq-mpsi">MPSI, MP2I</span>` : "";
 const demoPapier = b => `<ol class="demo-papier">${b.demo.map(d => `<li>${rendre(d[2] || d[1])}</li>`).join("")}</ol>`;
 function blocHtml(b, i) {
   const t = x => rendre(x), role = (nom, tag = "h2") => `<${tag} class="role">${t(nom)}${tag === "h2" ? etiqMpsi(b) : ""}</${tag}>`;
-  if (b.type === "def") return `<section class="bloc b-def${b.ecran ? " ecran" : ""}" id="b${i}"><div class="cols"><div class="c1">${role(b.titre)}<p class="enonce-f">${t(b.texte)}</p>${b.formule ? `<p class="formule-f">${formule(b.formule)}</p>` : ""}${b.suite ? `<p${b.suiteEcran ? ' class="ecran"' : ""}>${t(b.suite)}</p>` : ""}</div>${b.figure ? `<div class="c-fig" data-fig="${b.figure}"></div>` : ""}</div></section>`;
+  if (b.type === "def") return `<section class="bloc b-def${b.ecran ? " ecran" : ""}" id="b${i}"><div class="cols"><div class="c1">${role(b.titre)}<p class="enonce-f">${t(b.texte)}</p>${[].concat(b.formule || []).map(x => `<p class="formule-f">${formule(x)}</p>`).join("")}${b.suite ? `<p${b.suiteEcran ? ' class="ecran"' : ""}>${t(b.suite)}</p>` : ""}</div>${b.figure ? `<div class="c-fig" data-fig="${b.figure}"></div>` : ""}</div></section>`;
   if (b.type === "thm") return `<section class="bloc b-thm sur-nuit" id="b${i}"><div class="cols"><div class="c1">${role(b.titre + (b.admis ? " (admise)" : ""))}<p class="enonce-f">${t(b.enonce)}</p>${b.liste ? `<ul class="liste-thm">${b.liste.map(x => `<li>${t(x)}</li>`).join("")}</ul>` : ""}${b.note ? `<p class="note">${t(b.note)}</p>` : ""}</div>${b.demo ? `<div class="c2">${role(b.titreDemo || "Démonstration", "h3")}<div class="demo-ecran" data-demo="${i}"></div>${demoPapier(b)}</div>` : ""}</div></section>`;
   if (b.type === "prop") return `<section class="bloc b-prop" id="b${i}">${role(b.titre)}<ul>${b.items.map(x => `<li>${t(x)}</li>`).join("")}</ul>${b.note ? `<p class="note">${t(b.note)}</p>` : ""}</section>`;
   if (b.type === "methode") return `<section class="bloc b-methode" id="b${i}"><div class="cols"><div class="c1"><p class="role">Méthode</p><h2>${t(b.titre)}</h2><p style="margin-top:1rem">${t(b.texte)}</p></div><div class="c2"><p class="exemple">${t(b.exemple)}</p><dl>${b.etapes.map(([n, x]) => `<dt>${t(n)}</dt><dd>${t(x)}</dd>`).join("")}</dl></div></div></section>`;
@@ -153,16 +171,16 @@ function derouler(z, demo, neuf = 0) {
 }
 V.fiche = (z, id) => {
   const f = fiche(id); if (!f) return V.fiches(z);
-  const i = FICHES.indexOf(f), bl = f.blocs.filter(visible), nomBloc = b => b.type === "pieges" ? "Pièges" : b.type === "methode" ? "Méthode" : b.titre;
+  const c = f.chap, V0 = fichesDe(c), voisines = V0.includes(f) ? V0 : c.fiches, i = voisines.indexOf(f), bl = f.blocs.filter(visible), nomBloc = b => b.type === "pieges" ? "Pièges" : b.type === "methode" ? "Méthode" : b.titre;
   const s = suivi(id); if (!s.lue) { s.lue = aujourdhui(); sauver(); }
-  z.innerHTML = `<article class="fiche-c"><header class="f-tete"><p class="papier">Envol, fiche ${f.num}${mpsi() ? ", MPSI et MP2I" : ", PCSI et PTSI"}. stexsnt.github.io/envol</p><p class="fil"><a href="#/fiches">Toutes les fiches</a><span style="align-self:center">Chapitre 5, fiche ${f.num}, environ ${f.duree} min</span></p>
-    <h1>${rendre(f.titre)}</h1><p class="accroche">${rendre(f.accroche)}</p>
+  z.innerHTML = `<article class="fiche-c"><header class="f-tete"><p class="papier">Envol, fiche ${f.num}${mpsi() ? ", MPSI et MP2I" : ", PCSI et PTSI"}. stexsnt.github.io/envol</p><p class="fil"><a href="#/fiches/${c.id}">Chapitre ${c.num} : ${c.nom.toLowerCase()}</a><span style="align-self:center">Fiche ${f.num}, environ ${f.duree} min</span></p>
+    <h1>${rendre(f.titre)}</h1>${f.mpsi ? `<p style="margin:.9rem 0 0"><span class="etiq-mpsi" style="margin:0">MPSI, MP2I</span></p>` : ""}<p class="accroche">${rendre(f.accroche)}</p>
     <p class="avant">À savoir avant, sur Tremplin : ${f.avant.map(([n, c]) => `<a href="${TREMPLIN}${c}">${rendre(n)}</a>`).join(", ")}.</p>
     <div class="actions"><a class="btn" href="#/exercices/${id}">Exercices</a><button type="button" class="btn secondaire" id="imprimer">Version A4</button></div></header>
     <nav class="sommaire" aria-label="Dans cette fiche">${bl.map((b, k) => `<button type="button" data-b="${k}">${rendre(nomBloc(b))}</button>`).join("")}</nav>
     <div class="f-corps">${bl.map(blocHtml).join("")}
-    <section class="bloc atoi"><div class="cols"><div class="c2"><h2>À toi</h2><p>${rendre(f.atoi)}</p></div><div class="actions c1"><a class="btn blanc" href="#/exercices/${id}">Commencer les exercices</a><a class="btn contour" href="#/colle">Passer une colle</a></div></div></section></div>
-    <nav class="suivantes" aria-label="Fiches voisines">${i ? `<a href="#/fiche/${FICHES[i - 1].id}">Fiche ${FICHES[i - 1].num} : ${FICHES[i - 1].court}</a>` : "<span></span>"}${i < FICHES.length - 1 ? `<a href="#/fiche/${FICHES[i + 1].id}">Fiche ${FICHES[i + 1].num} : ${FICHES[i + 1].court}</a>` : `<a href="#/probleme/heron">Le problème du chapitre</a>`}</nav></article>`;
+    <section class="bloc atoi"><div class="cols"><div class="c2"><h2>À toi</h2><p>${rendre(f.atoi)}</p></div><div class="actions c1"><a class="btn blanc" href="#/exercices/${id}">Commencer les exercices</a><a class="btn contour" href="#/colle/${c.id}">Passer une colle</a></div></div></section></div>
+    <nav class="suivantes" aria-label="Fiches voisines">${i ? `<a href="#/fiche/${voisines[i - 1].id}">Fiche ${voisines[i - 1].num} : ${voisines[i - 1].court}</a>` : "<span></span>"}${i < voisines.length - 1 ? `<a href="#/fiche/${voisines[i + 1].id}">Fiche ${voisines[i + 1].num} : ${voisines[i + 1].court}</a>` : `<a href="#/probleme/${c.problemes[0].id}">Le problème du chapitre</a>`}</nav></article>`;
   $$("[data-fig]", z).forEach(h => poserFigure(h, h.dataset.fig));
   $$("[data-demo]", z).forEach(h => derouler(h, bl[h.dataset.demo].demo));
   $$("[data-b]", z).forEach(b => { b.onclick = () => $("#b" + b.dataset.b, z).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); });
@@ -170,16 +188,16 @@ V.fiche = (z, id) => {
 };
 
 /* ---------- Exercices ---------- */
-V.entrainement = z => { z.innerHTML = `<section class="bande nuit"><h1>S'entraîner</h1>${voies("h2")}</section><div class="page"><h2>Exercices par fiche</h2><ul class="liste-exos" style="margin-top:1.4rem">${FICHES.map(f => `<li><a href="#/exercices/${f.id}"><b>${f.num} ${rendre(f.titre)}</b><span>${NOM_STATUT[statut(f.id)]}</span>${jauge(f.id)}</a></li>`).join("")}</ul></div>`; };
+V.entrainement = z => { z.innerHTML = `<section class="bande nuit"><h1>S'entraîner</h1>${voies("h2")}</section><div class="page"><h2>Exercices par fiche</h2>${ouverts().map(c => `<h3 class="titre-chap">Chapitre ${c.num}. ${c.nom}</h3><ul class="liste-exos" style="margin-top:.8rem">${fichesDe(c).map(f => `<li><a href="#/exercices/${f.id}"><b>${f.num} ${rendre(f.titre)}</b><span>${NOM_STATUT[statut(f.id)]}</span>${jauge(f.id)}</a></li>`).join("")}</ul>`).join("")}</div>`; };
 const NIVEAUX = [["appliquer", "Appliquer"], ["chercher", "Chercher"], ["rediger", "Rédiger"]];
 V.exercices = (z, id, onglet, ex) => {
   const f = fiche(id); if (!f) return V.entrainement(z);
-  const o = NIVEAUX.some(n => n[0] === onglet) ? onglet : "appliquer", E = EXOS_SUITES[id];
+  const o = NIVEAUX.some(n => n[0] === onglet) ? onglet : "appliquer", E = EXOS[id];
   z.innerHTML = `<div class="page"><p class="fil"><a href="#/fiche/${id}">Relire la fiche ${f.num}</a><a href="#/entrainement">Toutes les fiches</a></p><h1>${rendre(f.titre)}</h1>
     <nav class="onglets" aria-label="Niveau">${NIVEAUX.map(([n, t]) => `<a href="#/exercices/${id}/${n}" ${n === o ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</nav><div id="zone-exo"></div></div>`;
   const h = $("#zone-exo", z);
   if (o === "rediger") { const l = E.rediger.filter(visible), x = l.find(e => e.id === ex); return x ? redaction(h, id, x) : listeRedaction(h, id, l); }
-  serieExos(h, id, E.exos.filter(e => e.niv === (o === "appliquer" ? 1 : 2)));
+  serieExos(h, id, E.exos.filter(visible).filter(e => e.niv === (o === "appliquer" ? 1 : 2)));
 };
 const aideClavier = `<details style="margin-top:1.4rem"><summary>Comment écrire une réponse ?</summary><p style="margin-top:.6rem">Fraction : tape <b>/</b>, puis la flèche de droite pour en sortir. Puissance : <b>^</b>. Racine : tape <b>sqrt</b>. Infini : <b>oo</b>. Virgule : <b>,</b> ou <b>.</b>. Valider : <b>Entrée</b>. Sur téléphone, un clavier mathématique s'ouvre quand tu touches la case.</p></details>`;
 function messageApres(id, q, r) {
@@ -230,11 +248,11 @@ function suivreBareme(h, sur) { const f = () => $$(".bareme input:checked", h).r
 /* ---------- Révisions ---------- */
 V.revision = z => {
   const l = dues();
-  if (!l.length) { const p = FICHES.map(f => S.f[f.id] && S.f[f.id].next).filter(Boolean).sort()[0]; z.innerHTML = `<div class="page"><h1>Révisions</h1><p class="chapo">Rien à réviser aujourd'hui.${p ? ` Prochaine révision le ${dateFr(p)}.` : " Les révisions commencent quand une fiche est acquise : trois exercices réussis du premier coup."}</p><div class="actions"><a class="btn" href="#/calcul">Calcul du jour</a></div></div>`; return; }
+  if (!l.length) { const p = FICHES().map(f => S.f[f.id] && S.f[f.id].next).filter(Boolean).sort()[0]; z.innerHTML = `<div class="page"><h1>Révisions</h1><p class="chapo">Rien à réviser aujourd'hui.${p ? ` Prochaine révision le ${dateFr(p)}.` : " Les révisions commencent quand une fiche est acquise : trois exercices réussis du premier coup."}</p><div class="actions"><a class="btn" href="#/calcul">Calcul du jour</a></div></div>`; return; }
   const r = Alea(graine()); let k = 0;
   const pose = () => {
     if (k >= l.length) { z.innerHTML = `<div class="page"><h1>Révisions terminées</h1><p class="chapo">Une fiche réussie du premier coup revient dans plus longtemps.</p><div class="actions"><a class="btn" href="#/carnet">Voir mon carnet</a></div></div>`; return; }
-    const id = l[k], ex = r.choix(EXOS_SUITES[id].exos);
+    const id = l[k], ex = r.choix(EXOS[id].exos);
     z.innerHTML = `<div class="page"><p class="doux">Révision ${k + 1} sur ${l.length}</p><h1>${rendre(fiche(id).titre)}</h1><div id="rev" style="margin-top:1.6rem"><p class="nom-exo">${rendre(ex.nom)}</p></div></div>`;
     Question($("#rev", z), ex.gen(r), { fin: ({ qualite }) => { noter(id, qualite); k++; $("#rev", z).insertAdjacentHTML("beforeend", `<div class="actions"><button type="button" class="btn" id="suivant">${k < l.length ? "Suivante" : "Terminer"}</button></div>`); $("#suivant", z).onclick = pose; $("#suivant", z).focus({ preventScroll: true }); } });
   };
@@ -260,14 +278,15 @@ V.calcul = z => {
 };
 
 /* ---------- Colle blanche ---------- */
-const QUESTIONS_COURS = () => FICHES.flatMap(f => f.blocs.filter(b => b.colle && visible(b)).map(b => ({ f, b })));
+const QUESTIONS_COURS = l => l.flatMap(f => f.blocs.filter(b => b.colle && visible(b)).map(b => ({ f, b })));
 let minuterie = null;
-V.colle = z => {
-  const der = S.colles.slice(-5).reverse();
+V.colle = (z, id) => {
+  const der = S.colles.slice(-5).reverse(), chap = ouverts().find(c => c.id === id), l = chap ? fichesDe(chap) : FICHES(), lien = (v, t) => `<a class="btn mini" href="#/colle${v ? "/" + v : ""}"${(id || "") === v ? ' aria-current="true"' : ""}>${t}</a>`;
   z.innerHTML = `<div class="page"><h1>Colle blanche</h1><p class="chapo">Une question de cours à énoncer et à démontrer au tableau ou sur une feuille, puis un exercice à rédiger. Compte une dizaine de minutes pour le cours et une vingtaine pour l'exercice. Parle à voix haute, comme devant un colleur.</p>
+    <nav class="prog-colle" aria-label="Programme de la colle"><span>Programme :</span>${lien("", "tous les chapitres")}${ouverts().map(c => lien(c.id, `${c.num}. ${c.nom}`)).join("")}</nav>
     <div class="actions"><button type="button" class="btn" id="tirer">Tirer un sujet</button></div>${der.length ? `<h2 class="titre-chap">Dernières colles</h2><ul class="liste-exos" style="margin-top:.8rem">${der.map(c => `<li style="padding:.8rem 0">${dateFr(c.j)} : cours ${c.c}/10, exercice ${c.e}/10</li>`).join("")}</ul>` : ""}</div>`;
   $("#tirer", z).onclick = () => {
-    const r = Alea(graine()), q = r.choix(QUESTIONS_COURS()), ex = r.choix(FICHES.flatMap(f => EXOS_SUITES[f.id].rediger.filter(visible).map(x => ({ id: f.id, x })))), debut = Date.now();
+    const r = Alea(graine()), q = r.choix(QUESTIONS_COURS(l)), ex = r.choix(l.flatMap(f => EXOS[f.id].rediger.filter(visible).map(x => ({ id: f.id, x })))), debut = Date.now();
     z.innerHTML = `<div class="page"><h1 class="sr">Colle blanche en cours</h1><p class="chrono"><span id="chr" role="timer">00:00</span><button type="button" class="btn mini" id="cacher">Cacher le temps</button></p>
       <div class="colle-cours"><h2 class="role">Question de cours</h2><p>Énoncer et démontrer : ${rendre(q.b.colle)}.</p></div><div id="cours"><button type="button" class="btn" id="voir">J'ai fini, voir la réponse</button></div><div id="exo-colle" style="margin-top:2.4rem"></div></div>`;
     const tic = () => { const c = $("#chr"); if (!c) return clearInterval(minuterie); const s = Math.floor((Date.now() - debut) / 1000); c.textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; };
@@ -280,7 +299,7 @@ V.colle = z => {
       const note = suivreBareme(h, 10);
       $("#a-exo", z).onclick = ev => {
         const nc = note(); ev.target.parentElement.remove(); $$(".bareme input", h).forEach(c => { c.disabled = true; });
-        const e = $("#exo-colle", z); redaction(e, ex.id, ex.x, ne => { clearInterval(minuterie); S.colles = [...S.colles, { j: aujourdhui(), c: nc, e: ne }].slice(-30); sauver(); e.insertAdjacentHTML("beforeend", `<p class="note-auto">Cours ${nc}/10, exercice ${ne}/10.</p><div class="actions"><a class="btn" href="#/fiche/${q.f.id}">Relire la fiche ${q.f.num}</a><a class="btn secondaire" href="#/colle">Une autre colle</a></div>`); });
+        const e = $("#exo-colle", z); redaction(e, ex.id, ex.x, ne => { clearInterval(minuterie); S.colles = [...S.colles, { j: aujourdhui(), c: nc, e: ne }].slice(-30); sauver(); e.insertAdjacentHTML("beforeend", `<p class="note-auto">Cours ${nc}/10, exercice ${ne}/10.</p><div class="actions"><a class="btn" href="#/fiche/${q.f.id}">Relire la fiche ${q.f.num}</a><a class="btn secondaire" href="#/colle${chap ? "/" + chap.id : ""}">Une autre colle</a></div>`); });
         e.scrollIntoView();
       };
     };
@@ -288,9 +307,14 @@ V.colle = z => {
 };
 
 /* ---------- Problème ---------- */
+const totalPb = p => p.parties.flatMap(a => a.questions).reduce((s, q) => s + q.pts, 0);
+function listeProblemes(z) {
+  z.innerHTML = `<div class="page"><h1>Problèmes</h1><p class="chapo">Des problèmes originaux, dans l'esprit des écrits. Prends le temps prévu, une feuille, et note-toi avec le barème.</p><ul class="liste-exos">${ouverts().flatMap(c => c.problemes.map(p => `<li><a href="#/probleme/${p.id}"><b>${rendre(p.titre)}</b><span>Chapitre ${c.num}, ${p.minutes} min</span><span>${S.pb[p.id] === undefined ? "À faire" : `Dernier total : ${String(S.pb[p.id]).replace(".", ",")}/${totalPb(p)}`}</span></a></li>`)).join("")}</ul></div>`;
+}
 V.probleme = (z, id) => {
-  const p = PROBLEMES_SUITES.find(x => x.id === id) || PROBLEMES_SUITES[0], pts = {}; let n = 0; const total = p.parties.flatMap(a => a.questions).reduce((s, q) => s + q.pts, 0);
-  z.innerHTML = `<div class="page"><p class="fil"><a href="#/entrainement">S'entraîner</a><span style="align-self:center">Environ ${p.minutes} min, sur ${total} points</span></p><h1>${p.titre}</h1><p class="chapo">${rendre(p.intro)}</p>${p.parties.map((a, i) => `<section class="partie"><h2>${a.titre}</h2>${a.questions.map((q, j) => `<div class="q-pb" data-q="${i}.${j}"><p class="num"><span>Question ${++n}</span><span>${q.pts} pt${q.pts > 1 ? "s" : ""}</span></p></div>`).join("")}</section>`).join("")}<p class="note-auto" id="total" aria-live="polite"></p></div>`;
+  const p = ouverts().flatMap(c => c.problemes).find(x => x.id === id); if (!p) return listeProblemes(z);
+  const pts = {}; let n = 0; const total = totalPb(p);
+  z.innerHTML = `<div class="page"><p class="fil"><a href="#/probleme">Tous les problèmes</a><span style="align-self:center">Environ ${p.minutes} min, sur ${total} points</span></p><h1>${p.titre}</h1><p class="chapo">${rendre(p.intro)}</p>${p.parties.map((a, i) => `<section class="partie"><h2>${a.titre}</h2>${a.questions.map((q, j) => `<div class="q-pb" data-q="${i}.${j}"><p class="num"><span>Question ${++n}</span><span>${q.pts} pt${q.pts > 1 ? "s" : ""}</span></p></div>`).join("")}</section>`).join("")}<p class="note-auto" id="total" aria-live="polite"></p></div>`;
   const dire = () => { const t = Object.values(pts).reduce((s, v) => s + v, 0); $("#total", z).textContent = `Total : ${String(t).replace(".", ",")} sur ${total}, pour ${pluriel(Object.keys(pts).length, "question traitée", "questions traitées")}.`; S.pb[p.id] = t; sauver(); };
   $$("[data-q]", z).forEach(h => {
     const [i, j] = h.dataset.q.split("."), q = p.parties[i].questions[j], cle = h.dataset.q;
@@ -311,7 +335,7 @@ V.carnet = z => {
   const j = Object.entries(S.calcul).sort().slice(-7);
   z.innerHTML = `<div class="page"><h1>Mon carnet</h1><p class="chapo">Une fiche est acquise après trois exercices réussis du premier coup, sans indice. Elle revient ensuite en révision après 2 jours, puis 7, puis 21.</p>
     ${dues().length ? `<div class="actions" style="margin:0 0 1.6rem"><a class="btn" href="#/revision">Réviser ${pluriel(dues().length, "fiche")}</a></div>` : ""}
-    <table class="carnet"><thead><tr><th scope="col">Fiche</th><th scope="col">État</th><th scope="col">Niveau</th><th scope="col">Exercices</th><th scope="col">Prochaine révision</th></tr></thead><tbody>${FICHES.map(f => { const s = S.f[f.id] || {}; return `<tr><th scope="row"><a href="#/fiche/${f.id}">${f.num} ${rendre(f.titre)}</a></th><td>${NOM_STATUT[statut(f.id)]}</td><td>${jauge(f.id)}</td><td>${s.n ? `${s.ok || 0} réussi${s.ok > 1 ? "s" : ""} sur ${s.n}` : "Aucun"}</td><td>${s.next ? (aReviser(f.id) ? "Aujourd'hui" : dateFr(s.next)) : ""}</td></tr>`; }).join("")}</tbody></table>
+    <table class="carnet"><thead><tr><th scope="col">Fiche</th><th scope="col">État</th><th scope="col">Niveau</th><th scope="col">Exercices</th><th scope="col">Prochaine révision</th></tr></thead>${ouverts().map(c => `<tbody><tr class="chap-l"><th scope="rowgroup" colspan="5">Chapitre ${c.num}. ${c.nom}</th></tr>${fichesDe(c).map(f => { const s = S.f[f.id] || {}; return `<tr><th scope="row"><a href="#/fiche/${f.id}">${f.num} ${rendre(f.titre)}</a></th><td>${NOM_STATUT[statut(f.id)]}</td><td>${jauge(f.id)}</td><td>${s.n ? `${s.ok || 0} réussi${s.ok > 1 ? "s" : ""} sur ${s.n}` : "Aucun"}</td><td>${s.next ? (aReviser(f.id) ? "Aujourd'hui" : dateFr(s.next)) : ""}</td></tr>`; }).join("")}</tbody>`).join("")}</table>
     ${j.length ? `<section class="reglage"><h2>Calcul du jour</h2><p>${j.map(([d, v]) => `${dateFr(d)} : ${v}/6`).join(" · ")}</p></section>` : ""}
     <section class="reglage"><h2>Affichage</h2><label>Thème<select class="champ-f" id="theme"><option value="auto">Comme mon appareil</option><option value="clair">Clair</option><option value="sombre">Sombre</option></select></label></section>
     <section class="reglage"><h2>Sauvegarde</h2><p>Ta progression n'existe que dans ce navigateur. Télécharge-la pour la garder ou la reprendre sur un autre appareil.</p><div class="actions"><button type="button" class="btn secondaire" id="exporter">Télécharger</button><button type="button" class="btn secondaire" id="importer">Reprendre une sauvegarde</button><button type="button" class="btn lien" id="effacer">Tout effacer</button></div><input type="file" id="fichier" accept="application/json,.json" hidden><p id="info" role="status" style="margin-top:1rem"></p></section></div>`;

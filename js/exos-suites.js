@@ -5,35 +5,6 @@
      rediger : exercices à rédiger sur feuille (niveau 3), avec indices, corrigé et barème sur 10 points.
    Les indices posent une question ou nomment un outil : ils ne donnent pas la ligne à écrire. */
 
-const er = (valeur, msg, etat) => ({ valeur, msg, etat });
-const NB = (valeur, erreurs = [], extra = {}) => ({ type: "nombre", valeur: String(valeur), forme: "fini", erreurs, ...extra });
-const RE = (valeur, erreurs = [], extra = {}) => ({ type: "reel", valeur, erreurs, ...extra });
-const LIM = (valeur, erreurs = [], extra = {}) => ({ type: "limite", valeur: String(valeur), erreurs, ...extra });
-const FN = (valeur, erreurs = [], extra = {}) => ({ type: "fonction", valeur, erreurs, lettre: "n", points: [1, 2, 3, 4, 5, 6], ...extra });
-const CPL = (x, y, erreurs = [], extra = {}) => ({ type: "couple", valeur: `${x};${y}`, erreurs, ...extra });
-const poly = (a, b, x = "n") => texPoly({ 1: a, 0: b }, x);
-const plus = c => c ? (c < 0 ? "-" : "+") + Math.abs(c) : "";
-const coef = (c, suite) => c === 1 ? suite : c === -1 ? "-" + suite : `${c}${suite}`;
-const pn = a => a < 0 ? `(${a})` : String(a);
-/* Question à choix : la bonne réponse et des propositions fausses [texte, message]. */
-function choixMultiple(r, enonce, bonne, fausses, correction, indices) {
-  const l = r.melange([[bonne], ...fausses]);
-  return {
-    enonce, indices, correction,
-    attendu: { type: "qcm", choix: l.map(c => c[0]), valeur: l.findIndex(c => c[0] === bonne), erreurs: l.map((c, i) => c[1] ? er(i, c[1]) : null).filter(Boolean) }
-  };
-}
-/* Vrai ou faux : liste d'affirmations [texte, vrai ?, justification]. */
-function vraiFaux(r, liste) {
-  const [txt, vrai, pourquoi] = r.choix(liste);
-  return {
-    enonce: `Vrai ou faux ? <span class="affirmation">« ${txt} »</span>`,
-    attendu: { type: "qcm", choix: ["Vrai", "Faux"], valeur: vrai ? 0 : 1, erreurs: [er(vrai ? 1 : 0, vrai ? "Essaie de le démontrer : la définition suffit." : "Cherche un contre-exemple avec des suites simples.")] },
-    indices: ["Teste l'affirmation sur des suites simples : constantes, alternées, qui tendent vers l'infini."],
-    correction: (vrai ? "<strong>Vrai.</strong> " : "<strong>Faux.</strong> ") + pourquoi
-  };
-}
-
 const EXOS_SUITES = {
 /* ================================================================== 5.1 */
 "borne-superieure": {

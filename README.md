@@ -3,27 +3,33 @@
 Site statique, dans la suite de Tremplin, pour les élèves de CPGE scientifiques (PCSI, PTSI, MPSI, MP2I).
 Aucun serveur, aucun compte, aucune donnée transmise : la progression reste dans le navigateur, avec sauvegarde par fichier.
 
-## Contenu (chapitre pilote)
+## Contenu
 
-Chapitre 5, « Nombres réels et suites » : six fiches (borne supérieure ; limite ; limite monotone et suites adjacentes ;
-suites extraites ; récurrences linéaires ; suites récurrentes u(n+1) = f(u(n))), 42 exercices tirés au hasard et 14 exercices
-à rédiger avec barème, 11 calculs du jour, une colle blanche et un problème (méthode de Héron).
-Programmes : BO spécial n° 1 du 11 février 2021. Un élément marqué `mpsi: true` n'apparaît que dans la filière MPSI, MP2I
-(Bolzano-Weierstrass, densité, borne supérieure par les suites) : il est hors programme en PCSI et PTSI.
+- Chapitre 1, « Raisonnement et ensembles » : sept fiches (quantificateurs ; raisonnements ; récurrences ; ensembles ; applications ;
+  bijections ; relations, pour MPSI et MP2I seulement), avec le problème « Deux ensembles infinis ont-ils toujours la même taille ? ».
+- Chapitre 5, « Nombres réels et suites » : six fiches (borne supérieure ; limite ; limite monotone et suites adjacentes ; suites extraites ;
+  récurrences linéaires ; suites récurrentes u(n+1) = f(u(n))), avec le problème « La méthode de Héron ».
+- Pour chaque fiche : exercices tirés au hasard (appliquer, chercher), exercices à rédiger avec barème, questions de colle. En plus, un calcul du jour.
+
+Programmes : BO spécial n° 1 du 11 février 2021. Une fiche ou un bloc marqué `mpsi: true` n'apparaît que dans la filière MPSI, MP2I.
+L'arithmétique élémentaire, que les programmes de PCSI et de PTSI placent avec le raisonnement, sera traitée au chapitre 7.
 
 ## Fichiers
 
-- `js/cours-suites.js` : fiches (format décrit en tête). `js/exos-suites.js` : exercices et calcul du jour. `js/problemes-suites.js` : problèmes.
-- `js/figures.js` : figures à manipuler. `js/app.js` : pages, carte des chapitres (`CHAPITRES`), progression.
-- `js/moteur.js` et `js/saisie.js` : lecture et vérification des réponses, repris de Tremplin. `vendor/mathlive` : formules et clavier (licence MIT).
+- `js/cours-*.js` : fiches (format décrit en tête de `cours-suites.js`). `js/exos-*.js` : exercices. `js/problemes-*.js` : problèmes. Le calcul du jour est dans `exos-suites.js`.
+- `js/outils.js` : fabriques de réponses communes à tous les chapitres. `js/figures.js` et `js/figures-*.js` : figures à manipuler.
+- `js/app.js` : pages, carte des chapitres (`CHAPITRES`), chapitres ouverts (`OUVERTS`), progression.
+- `js/moteur.js` et `js/saisie.js` : lecture et vérification des réponses, repris de Tremplin, avec deux types de réponse de plus (`cases`, `ordre`). `vendor/mathlive` : formules et clavier (licence MIT).
 - `css/style.css` : couleurs en variables, thème clair et sombre, version A4 des fiches (`@media print`).
 
-Ajouter un chapitre : un fichier de cours et un fichier d'exercices sur le même modèle, puis `fiches: […]` dans `CHAPITRES`.
+Ajouter un chapitre : ses fichiers `cours-x.js`, `exos-x.js`, `problemes-x.js` (et `figures-x.js`), une ligne dans `OUVERTS`, les balises
+`<script>` d'`index.html`, la liste de `sw.js`, le nom du chapitre dans `CHAP` (`tests/verifier.js`), et les vignettes dans `js/app.js`.
 
 ## Vérifier et publier
 
     node tests/verifier.js 300     écriture, réponses, messages d'erreur, barèmes
-    node tests/numerique.js 200    recalcule suites et limites à partir des seuls énoncés
+    node tests/numerique.js 200    recalcule les réponses du chapitre 5 à partir des seuls énoncés
+    node tests/numerique-raisonnement.js 200    même contrôle pour le chapitre 1
 
 Chaque envoi sur `main` lance ces contrôles puis met le site en ligne (branche `gh-pages`).
 À chaque publication, augmenter le numéro de `CACHE` dans `sw.js`.

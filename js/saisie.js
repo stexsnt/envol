@@ -11,18 +11,18 @@ const ML = typeof MathLive !== "undefined" ? MathLive : null;
 const RELATIONS = /^(?:=|<|>|\\(?:iff|approx|equiv|neq|leqslant|geqslant|Rightarrow|Longleftrightarrow)(?![a-zA-Z]))/;
 const largeurTex = t => t.replace(/\\(?:left|right|mathrm|mathcal|displaystyle|dfrac|frac|sqrt|overrightarrow|vec|text)(?![a-zA-Z])|[{}\s^_]|\\[,;!:]/g, "").replace(/\\[a-zA-Z]+/g, "xx").length;
 function morceauxTex(t, signe) {
-  const l = []; let prof = 0, debut = 0, i = 0, avant = "";
+  const l = []; let prof = 0, debut = 0, i = 0, avant = "", avant2 = "";
   while (i < t.length) {
     const reste = t.slice(i), cmd = (reste.match(/^\\(?:[a-zA-Z]+|.)/) || [""])[0];
     if (!prof && i > debut) {
-      const m = avant === "\\not" ? false : signe ? (/^[+-]/.test(reste) && !/^(?:[=<>+(;,-]|\\(?:iff|approx|equiv|neq|leqslant|geqslant|Rightarrow|times|cdot|in|to|mapsto|pm|;|,))$/.test(avant)) : RELATIONS.test(reste);
+      const m = avant === "\\not" ? false : signe ? (/^[+-]/.test(reste) && !/^(?:[=<>+(;,-]|\\(?:iff|approx|equiv|neq|leqslant|geqslant|Rightarrow|times|cdot|in|to|mapsto|pm|;|,))$/.test(avant)) : RELATIONS.test(reste) || (avant === "\\ " && avant2 === ",");     // après « ∀x ∈ E, »
       if (m && t.slice(debut, i).trim() && t.slice(debut, i).trim() !== "{}") { l.push(t.slice(debut, i)); debut = i; }
     }
     if (cmd === "\\left" || cmd === "\\begin" || cmd === "\\{") prof++;
     else if (cmd === "\\right" || cmd === "\\end" || cmd === "\\}") prof--;
     const long = cmd ? cmd.length + (cmd === "\\left" || cmd === "\\right" ? (t.slice(i + cmd.length).match(/^\s*(?:\\(?:[a-zA-Z]+|.)|.)/) || [""])[0].length : 0) : 1;
     if (!cmd) { if (t[i] === "{" || t[i] === "(") prof++; else if (t[i] === "}" || t[i] === ")") prof--; }
-    if (!/^\s/.test(reste)) avant = cmd || t[i];
+    if (!/^\s/.test(reste)) { avant2 = avant; avant = cmd || t[i]; }
     i += long;
   }
   l.push(t.slice(debut));
@@ -38,7 +38,7 @@ const couperTex = t => {
 /* Étapes d'une chaîne d'équivalences : chacune reste entière sur sa ligne quand elle y tient. */
 const etapesTex = l => l.reduce((g, m) => { if (!g.length || /^\\(?:iff|Longleftrightarrow|Rightarrow)(?![a-zA-Z])/.test(m)) g.push([m]); else g[g.length - 1].push(m); return g; }, []);
 function formule(latex, suite = "") {
-  latex = latex.replace(/\\dots(?![a-zA-Z])/g, "\\ldots");     // MathLive ne connaît pas \dots
+  latex = latex.replace(/\\dots(?![a-zA-Z])/g, "\\ldots").replace(/\\overline(\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})/g, "\\mathord{\\overline$1}");   // MathLive colle les signes à la barre     // MathLive ne connaît pas \dots
   if (!ML) return `<code>${esc(latex)}</code>`;
   try {
     let lu = ""; try { lu = ML.convertLatexToSpeakableText(latex); } catch (e) { /* lecture vocale indisponible */ }
@@ -130,11 +130,11 @@ const ZONES = {
   solutions(att, valider) {
     const el = document.createElement("div"); el.className = "zone-sol";
     const mf = champMath("Liste des solutions, séparées par un point-virgule");
-    el.innerHTML = `<div class="zone-math"><span class="prefixe">${formule("S=\\Big\\{")}</span></div>
-      <label class="case"><input type="checkbox"> Aucune solution</label>`;
+    el.innerHTML = `<div class="zone-math"><span class="prefixe">${formule((att.prefixe || "S=") + "\\Big\\{")}</span></div>
+      <label class="case"><input type="checkbox"> ${att.prefixe ? "Ensemble vide" : "Aucune solution"}</label>`;
     el.firstChild.appendChild(mf);
     el.firstChild.insertAdjacentHTML("beforeend", `<span class="suffixe">${formule("\\Big\\}")}</span>`);
-    el.insertAdjacentHTML("beforeend", `<p class="aide-saisie">Sépare les solutions par un point-virgule : par exemple <strong>3 ; −2</strong>.</p>`);
+    el.insertAdjacentHTML("beforeend", `<p class="aide-saisie">Sépare les ${att.prefixe ? "éléments" : "solutions"} par un point-virgule : par exemple <strong>3 ; −2</strong>.</p>`);
     const cb = el.querySelector("input");
     cb.onchange = () => { mf.readOnly = cb.checked; el.classList.toggle("vide-coche", cb.checked); };
     surEntree(mf, valider);
@@ -142,7 +142,7 @@ const ZONES = {
   },
   intervalle(att, valider) {
     const el = document.createElement("div"); el.className = "zone-int";
-    el.innerHTML = `<div class="intervalle"><span class="prefixe">${formule("S=")}</span>
+    el.innerHTML = `<div class="intervalle"><span class="prefixe">${formule(att.prefixe || "S=")}</span>
       <button type="button" class="crochet" data-cote="g" aria-label="Crochet de gauche : fermé, cliquer pour l'ouvrir">[</button>
       <span class="borne b-a"></span><span class="pv">;</span><span class="borne b-b"></span>
       <button type="button" class="crochet" data-cote="d" aria-label="Crochet de droite : fermé, cliquer pour l'ouvrir">]</button></div>
@@ -191,6 +191,23 @@ const ZONES = {
     el.querySelectorAll(".choix").forEach(b => b.onclick = () => { choisi = +b.dataset.i; el.querySelectorAll(".choix").forEach(x => x.setAttribute("aria-pressed", x === b)); valider(); });
     return { el, valeur: () => choisi, vide: () => choisi === null, focus: () => el.querySelector(".choix").focus(), bloquer: () => el.querySelectorAll(".choix").forEach(x => x.disabled = true), marquer: ok => { const b = el.querySelector(`[data-i="${choisi}"]`); if (b) b.classList.add(ok ? "bon" : "faux"); } };
   }
+};
+/* Cases à cocher : toutes les bonnes réponses. */
+ZONES.cases = function (att) {
+  const el = document.createElement("div"); el.className = "zone-cases"; el.setAttribute("role", "group"); el.setAttribute("aria-label", "Coche toutes les bonnes réponses");
+  el.innerHTML = att.choix.map((c, i) => `<label class="case-l"><input type="checkbox" value="${i}"><span>${rendre(c)}</span></label>`).join("");
+  const c = [...el.querySelectorAll("input")];
+  return { el, valeur: () => c.filter(x => x.checked).map(x => x.value).join(";"), vide: () => !c.some(x => x.checked), focus: () => c[0].focus(), bloquer: () => c.forEach(x => { x.disabled = true; }) };
+};
+/* Démonstration à reconstruire : toucher une phrase l'ajoute à la suite, la toucher à nouveau la retire. */
+ZONES.ordre = function (att) {
+  const el = document.createElement("div"); el.className = "zone-ordre"; let choix = [], bloque = false;
+  el.innerHTML = `<p class="aide-saisie">Touche les phrases dans l'ordre de la démonstration. Touche une phrase déjà placée pour la retirer.</p><ol class="ordre-preuve" aria-label="Ta démonstration"></ol><div class="ordre-reserve" role="group" aria-label="Phrases disponibles">${att.lignes.map((t, i) => `<button type="button" class="ligne-p" data-i="${i}">${rendre(t)}</button>`).join("")}</div>`;
+  const ol = el.querySelector("ol"), res = el.querySelector(".ordre-reserve"), b = [...res.children];
+  const maj = () => { ol.innerHTML = ""; b.forEach((x, i) => { if (!choix.includes(i)) res.appendChild(x); }); choix.forEach(i => { const li = document.createElement("li"); li.appendChild(b[i]); ol.appendChild(li); }); ol.hidden = !choix.length; res.hidden = choix.length === b.length; };
+  b.forEach((x, i) => { x.onclick = () => { if (bloque) return; choix = choix.includes(i) ? choix.filter(k => k !== i) : [...choix, i]; maj(); x.focus({ preventScroll: true }); }; });
+  maj();
+  return { el, valeur: () => choix.join(";"), vide: () => !choix.length, focus: () => {}, bloquer: () => { bloque = true; b.forEach(x => { x.disabled = true; }); } };
 };
 /* Saisie graphique : placer un point (type « point ») ou deux points qui définissent une droite (type « droite »)
    sur un repère. Clic ou toucher : le point se cale sur le quadrillage. Clavier : flèches puis Entrée. */
@@ -254,15 +271,17 @@ ZONES.graphique = function (att, valider) {
     marquer: ok => { statut = ok ? "bon" : "faux"; dessiner(); }
   };
 };
-const zonePour = att => att.type === "point" || att.type === "droite" ? ZONES.graphique : att.type === "couple" || att.type === "bezout" ? ZONES.couple : att.type === "nuplet" ? ZONES.nuplet : att.type === "solutions" ? ZONES.solutions : att.type === "intervalle" ? ZONES.intervalle : att.type === "qcm" ? ZONES.qcm : ZONES.math;
+const zonePour = att => att.type === "point" || att.type === "droite" ? ZONES.graphique : att.type === "couple" || att.type === "bezout" ? ZONES.couple : att.type === "nuplet" ? ZONES.nuplet : att.type === "solutions" ? ZONES.solutions : att.type === "intervalle" ? ZONES.intervalle : att.type === "qcm" ? ZONES.qcm : att.type === "cases" ? ZONES.cases : att.type === "ordre" ? ZONES.ordre : ZONES.math;
 
 /* Écriture de la bonne réponse, pour l'afficher. */
 function texReponse(att) {
   if (att.type === "point") return formule(`${att.nom || "M"}\\left(${att.valeur.replace(";", "\\,;\\,")}\\right)`);
   if (att.type === "droite") { const t = att.valeur.split(";"); return `la droite qui passe par ${formule(`(${t[0]}\\,;\\,${t[1]})`)} et ${formule(`(${t[2]}\\,;\\,${t[3]})`)}`; }
-  if (att.type === "intervalle") return formule(texIntervalle(att.valeur));
-  if (att.type === "solutions") return formule("S=" + texEnsemble(lireSolutions(att.valeur, att.lettre || "x")));
+  if (att.type === "intervalle") return formule((att.prefixe || "") + texIntervalle(att.valeur));
+  if (att.type === "solutions") return formule((att.prefixe || "S=") + texEnsemble(lireSolutions(att.valeur, att.lettre || "x")));
   if (att.type === "qcm") return rendre(att.choix[att.valeur]);
+  if (att.type === "cases") return `<ul>${att.valeur.split(";").map(i => `<li>${rendre(att.choix[i])}</li>`).join("")}</ul>`;
+  if (att.type === "ordre") return `<ol class="preuve">${att.valeur.split(";").map(i => `<li>${rendre(att.lignes[i])}</li>`).join("")}</ol>`;
   if (att.type === "couple") return formule((att.prefixe || "") + "\\left(" + att.valeur.replace(";", "\\,;\\,") + "\\right)");
   if (att.type === "bezout") return formule(`(u\\,;\\,v)=\\left(${att.valeur.replace(";", "\\,;\\,")}\\right)`) + " (par exemple)";
   if (att.type === "nuplet") return formule((att.prefixe || "") + (att.matrice ? texMatrice(att.valeur, att.matrice) : "\\left(" + att.valeur.split(";").join("\\,;\\,") + "\\right)"));
@@ -311,7 +330,7 @@ function Question(hote, item, opts = {}) {
   }
   function valider() {
     if (fini) return;
-    if (zone.vide()) { dire("info", "Écris d'abord ta réponse."); zone.focus(); return; }
+    if (zone.vide()) { dire("info", att.type === "cases" ? "Coche au moins une réponse." : att.type === "ordre" ? "Place d'abord les phrases." : "Écris d'abord ta réponse."); zone.focus(); return; }
     const r = verifier(att, zone.valeur());
     if (zone.marquer) zone.marquer(r.etat === "juste");
     if (r.etat === "illisible") { dire("info", `<strong>Je n'arrive pas à lire ta réponse.</strong> ${esc(r.msg)}`); return; }

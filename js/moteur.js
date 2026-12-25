@@ -514,6 +514,21 @@ const MSG_FORME = {
 function verifier(att, saisie) {
   try {
     if (att.type === "qcm") { const e = (att.erreurs || []).find(e => e.valeur === saisie); return saisie === att.valeur ? { etat: "juste" } : { etat: "faux", msg: e ? e.msg : "Ce n'est pas la bonne réponse." }; }
+    if (att.type === "cases") {            // plusieurs réponses à cocher : « 0;2 »
+      const a = String(saisie).split(";").filter(Boolean).map(Number), b = att.valeur.split(";").filter(Boolean).map(Number);
+      const trop = a.find(i => !b.includes(i)), manque = b.filter(i => !a.includes(i));
+      if (trop !== undefined) return { etat: "faux", msg: att.msgs[trop] || "Une des phrases cochées ne convient pas." };
+      if (manque.length) return { etat: "faux", msg: `Ce que tu as coché est juste, mais il ${manque.length > 1 ? `en manque ${manque.length}` : "en manque une"}.` };
+      return { etat: "juste" };
+    }
+    if (att.type === "ordre") {            // lignes d'une démonstration, dans l'ordre choisi : « 2;0;1 »
+      const a = String(saisie).split(";").filter(Boolean).map(Number), b = att.valeur.split(";").map(Number);
+      const trop = a.find(i => !b.includes(i)); if (trop !== undefined) return { etat: "faux", msg: `Une phrase est de trop. ${att.msgs[trop]}` };
+      let k = 0; while (k < a.length && a[k] === b[k]) k++;
+      if (k === b.length && a.length === b.length) return { etat: "juste" };
+      if (k === a.length) return { etat: "faux", msg: "Le début est juste, mais il manque des phrases." };
+      return { etat: "faux", msg: k ? `${k > 1 ? `Les ${k} premières phrases sont bien placées` : "La première phrase est bien placée"}. Regarde la phrase ${k + 1} : utilise-t-elle quelque chose qui n'est pas encore écrit ?` : "Regarde la première phrase : de quoi part-on ?" };
+    }
     if (att.type === "solutions") {
       const v = lireSolutions(saisie, att.lettre || "x"), bon = att._v || (att._v = lireSolutions(att.valeur, att.lettre || "x"));
       if (memesEnsembles(v, bon)) return { etat: "juste" };
