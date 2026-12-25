@@ -288,10 +288,10 @@ math-field[readonly] { border-style: dashed; } math-field::part(menu-toggle) { d
   h1 { font-size: 21pt; } .f-tete .accroche { font-size: 10pt; max-width: none; margin-top: 1.5mm; }
   .bloc { border-top: .5pt solid #888 !important; padding-top: 2mm; } .f-corps { columns: 2; column-gap: 7mm; } .f-corps .bloc:first-child { border-top: 0 !important; }
   .bloc > .cols { display: block; } .cols > * + * { margin-top: 1.5mm; }
-  .role { font-size: 10pt; margin-bottom: 1mm; break-after: avoid; } .enonce-f, .b-thm .enonce-f, .b-thm .liste-thm, .b-prop ul, .b-methode dl, .b-methode .exemple, .atoi p { font-size: 10.8pt !important; line-height: 1.42 !important; } .formule-f { font-size: 10.8pt; margin: 1.5mm 0; }
+  .role { font-size: 10pt; margin-bottom: 1mm; break-after: avoid; } .enonce-f, .b-thm .enonce-f, .b-thm .liste-thm, .b-prop ul, .b-methode dl, .b-methode .exemple, .atoi p { font-size: 10.8pt !important; line-height: 1.37 !important; } .formule-f { font-size: 10.8pt; margin: 1.5mm 0; }
   .b-methode h2, .atoi h2 { font-size: 12.5pt; } .b-methode dt { font-size: 9.4pt; margin-top: 1.2mm; } .pieges h3 { font-size: 11pt; margin-bottom: .5mm; }
   p { margin-bottom: 1.2mm; } .b-prop ul, .pieges { display: block; } .b-prop li { padding: .8mm 0; border: 0; } .pieges > div { margin-bottom: 1.5mm; }
-  .demo-papier { display: block; margin: 0; padding-left: 1.4em; font: 10.6pt/1.42 var(--serif); } .demo-papier li { margin-bottom: .8mm; } .note { font-size: 9.4pt; }
-  .b-methode dt, .pieges h3, .b-methode h2, .atoi h2 { break-after: avoid; } .pieges > div, .demo-papier li, .b-prop li { break-inside: avoid; } p { orphans: 2; widows: 2; }
+  .demo-papier { display: block; margin: 0; padding-left: 1.4em; font: 10.6pt/1.37 var(--serif); } .demo-papier li { margin-bottom: .8mm; } .note { font-size: 9.4pt; }
+  .b-methode dt, .pieges h3, .b-methode h2, .atoi h2 { break-after: avoid; } .atoi, .pieges > div, .demo-papier li, .b-prop li { break-inside: avoid; } p { orphans: 2; widows: 2; }
   .page { padding: 0; max-width: none; }
 }

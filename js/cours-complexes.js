@@ -43,11 +43,11 @@ const COURS_COMPLEXES = [
       ] },
     { type: "pieges", items: [
       [T`Mettre $i$ dans la partie imaginaire`, T`$\mathrm{Im}(3+2i)=2$, et non $2i$ : c'est un réel.`],
-      ["Oublier de dire « réels »", T`« $z=a+ib$ » tout seul ne veut rien dire. Écris « $z=a+ib$ avec $a$ et $b$ réels », sinon tu ne peux pas identifier les parties.`],
+      ["Oublier de dire « réels »", T`« $z=a+ib$ » seul ne suffit pas. Précise « avec $a$ et $b$ réels », sinon tu ne peux pas identifier les parties.`],
       ["Croire que la partie réelle respecte le produit", T`$\mathrm{Re}(zw)$ n'est pas $\mathrm{Re}(z)\,\mathrm{Re}(w)$. Essaie avec $z=w=i$ : $-1$ d'un côté, $0$ de l'autre.`]
     ] }
   ],
-  atoi: T`Résous dans $\mathbb{C}$ l'équation $z^2=\overline{z}$. Place les solutions dans le plan : que forment les trois solutions non nulles ?`
+  atoi: T`Résous dans $\mathbb{C}$ l'équation $z^2=\overline{z}$. Que forment les images des trois solutions non nulles ?`
 },
 /* ================================================================== 3.2 */
 {
