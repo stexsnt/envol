@@ -41,12 +41,13 @@ function formule(latex, suite = "") {
   latex = latex.replace(/\\dots(?![a-zA-Z])/g, "\\ldots").replace(/\\overline(\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})/g, "\\mathord{\\overline$1}");   // MathLive colle les signes à la barre     // MathLive ne connaît pas \dots
   if (!ML) return `<code>${esc(latex)}</code>`;
   try {
+    const h = /\\(?:frac|binom|sum|prod)(?![a-zA-Z])/.test(latex) ? " haute" : "";     // un peu d'air entre deux lignes de fractions
     let lu = ""; try { lu = ML.convertLatexToSpeakableText(latex); } catch (e) { /* lecture vocale indisponible */ }
     const voix = lu ? ` role="math" aria-label="${esc(lu)}"` : "", l = couperTex(latex);
-    if (l.length < 2) return `<span class="f"${voix}>${ML.convertLatexToMarkup(latex)}</span>${suite}`;
+    if (l.length < 2) return `<span class="f${h}"${voix}>${ML.convertLatexToMarkup(latex)}</span>${suite}`;
     let n = 0;
     const html = etapesTex(l).map(g => `<span class="etape-f">${g.map(m => { const fin = ++n === l.length ? suite : ""; return `<span>${ML.convertLatexToMarkup(n > 1 ? espacer(m) : m)}${fin}</span>`; }).join("")}</span>`).join("");
-    return `<span class="f longue"${voix}>${html}</span>`;
+    return `<span class="f longue${h}"${voix}>${html}</span>`;
   } catch (e) { return `<code>${esc(latex)}</code>`; }
 }
 /* Texte du contenu (HTML de confiance) avec des formules entre $…$. La ponctuation qui suit une formule reste collée à elle. */
@@ -79,6 +80,15 @@ if (ML && typeof MathfieldElement !== "undefined") {
         [t("x"), t("n"), { latex: "x^{\\square}", insert: "#@^{#?}", class: "small" }, { latex: "\\frac{\\square}{\\square}", insert: "\\frac{#@}{#?}", class: "small" }, "[(]", "[)]"],
         ["[1]", "[2]", "[3]", "[4]", "[5]", "[6]", "[7]", "[8]", "[9]", "[0]"],
         ["[-]", "[+]", { latex: "\\times", insert: "\\times" }, { label: ",", insert: "{,}" }, "[left]", "[right]", "[return]"]
+      ]
+    }, {
+      label: "cos, a, b, y", tooltip: "Cosinus, sinus, tangente et autres lettres",
+      rows: [
+        [{ latex: "\\cos", insert: "\\cos(#?)" }, { latex: "\\sin", insert: "\\sin(#?)" }, { latex: "\\tan", insert: "\\tan(#?)" }, { latex: "\\pi", insert: "\\pi" }, { latex: "\\sqrt{\\square}", insert: "\\sqrt{#?}" }, { latex: "\\frac{\\square}{\\square}", insert: "\\frac{#@}{#?}", class: "small" }, { latex: "x^{\\square}", insert: "#@^{#?}", class: "small" }, "[backspace]"],
+        [t("x"), t("y"), t("z"), t("t"), t("n"), t("k"), "[(]", "[)]"],
+        [t("a"), t("b"), t("c"), t("s"), t("m"), t("u"), "[+]", "[-]"],
+        ["[1]", "[2]", "[3]", "[4]", "[5]", "[6]", "[7]", "[8]", "[9]", "[0]"],
+        [{ latex: "\\times", insert: "\\times" }, { label: ",", insert: "{,}" }, t(";"), "[left]", "[right]", "[return]", "[hide-keyboard]"]
       ]
     }];
     mathVirtualKeyboard.editToolbar = "none";

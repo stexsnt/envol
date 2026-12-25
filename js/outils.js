@@ -10,6 +10,11 @@ const RE = (valeur, erreurs = [], extra = {}) => ({ type: "reel", valeur, erreur
 const LIM = (valeur, erreurs = [], extra = {}) => ({ type: "limite", valeur: String(valeur), erreurs, ...extra });
 const FN = (valeur, erreurs = [], extra = {}) => ({ type: "fonction", valeur, erreurs, lettre: "n", points: [1, 2, 3, 4, 5, 6], ...extra });
 const CPL = (x, y, erreurs = [], extra = {}) => ({ type: "couple", valeur: `${x};${y}`, erreurs, ...extra });
+/* Ensembles et intervalles. */
+const ENS = (l, prefixe, erreurs = []) => ({ type: "solutions", valeur: l.length ? l.join(";") : "∅", prefixe, erreurs });
+const accol = l => l.length ? `\\{${l.join("\\,;\\,")}\\}` : "\\varnothing";
+const INT = (a, b, ao, bo, prefixe, erreurs = []) => ({ type: "intervalle", valeur: { a: isFinite(a) ? Q(a) : a, b: isFinite(b) ? Q(b) : b, ao, bo }, prefixe, erreurs });
+const interv = (a, b, ao, bo) => ({ a: isFinite(a) ? Q(a) : a, b: isFinite(b) ? Q(b) : b, ao, bo });
 const poly = (a, b, x = "n") => texPoly({ 1: a, 0: b }, x);
 const plus = c => c ? (c < 0 ? "-" : "+") + Math.abs(c) : "";
 const coef = (c, suite) => c === 1 ? suite : c === -1 ? "-" + suite : `${c}${suite}`;

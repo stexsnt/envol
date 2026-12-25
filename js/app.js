@@ -21,6 +21,7 @@ const mpsi = () => S.filiere === "mpsi", visible = x => !x.mpsi || mpsi();
 /* Chapitres ouverts. Pour en ajouter un : ses trois fichiers (cours, exos, problemes), puis une ligne ici. */
 const OUVERTS = {
   raisonnement: { fiches: COURS_RAISONNEMENT, exos: EXOS_RAISONNEMENT, problemes: PROBLEMES_RAISONNEMENT, dit: "Le vocabulaire et les réflexes de toute l'année : écrire une phrase exacte, la nier, choisir un raisonnement, suivre un élément." },
+  calcul: { fiches: COURS_CALCUL, exos: EXOS_CALCUL, problemes: PROBLEMES_CALCUL, dit: "La boîte à outils de l'année : sommes, binôme, inégalités, systèmes, trigonométrie. Tout ce qui doit devenir automatique." },
   suites: { fiches: COURS_SUITES, exos: EXOS_SUITES, problemes: PROBLEMES_SUITES, dit: "De la borne supérieure aux suites récurrentes : lis les fiches dans l'ordre, chacune s'appuie sur la précédente." }
 };
 const EXOS = Object.assign({}, ...Object.values(OUVERTS).map(o => o.exos));
@@ -103,6 +104,14 @@ const VIGNETTES = (() => {
     applications: `<path class="t" d="M20 96H206M30 104V8"/><path class="b" d="M44 20C70 120 110 120 190 14"/><path class="m" d="M84 96H140M30 52V80"/>`,
     bijections: `<path class="t" d="M60 10V100M160 10V100"/><path class="b pt" d="M60 25h.1M60 55h.1M60 85h.1"/><path class="m pt" d="M160 25h.1M160 55h.1M160 85h.1"/><path class="b" d="M70 27 150 53M70 53 150 27M70 85H150"/>`,
     relations: `<path class="t" d="M14 28H206M14 55H206M14 82H206"/><path class="b pt" d="M30 28h.1M84 28h.1M138 28h.1M192 28h.1M48 55h.1M102 55h.1M156 55h.1"/><path class="m pt" d="M66 82h.1M120 82h.1M174 82h.1"/>`,
+    sommes: `<path class="t" d="M14 98H206"/><path class="b" d="M24 98V84H54V70H84V56H114V42H144V28H174V14"/><path class="m" d="M174 14H196M174 98H196M188 14V98"/>`,
+    doubles: `<path class="t" d="M50 12V98M78 12V98M106 12V98M134 12V98M162 12V98M40 20H172M40 44H172M40 68H172M40 92H172"/><path class="b pt" d="M78 20h.1M106 20h.1M134 20h.1M162 20h.1M106 44h.1M134 44h.1M162 44h.1M134 68h.1M162 68h.1M162 92h.1"/><path class="m pt" d="M50 20h.1M78 44h.1M106 68h.1M134 92h.1"/>`,
+    binome: `<path class="b pt" d="M110 14h.1M92 38h.1M128 38h.1M74 62h.1M146 62h.1M56 86h.1M92 86h.1M128 86h.1M164 86h.1"/><path class="m pt" d="M110 62h.1"/><path class="m" d="M96 44 105 56M124 44 115 56"/>`,
+    inegalites: `<path class="t" d="M14 66H206"/><path class="b" d="M50 66H130M50 56V76M130 56V76"/><path class="m" d="M130 40H180M130 32V48M180 32V48"/>`,
+    systemes: `<path class="t" d="M14 98H206M30 104V8"/><path class="b" d="M40 90 180 18"/><path class="m" d="M50 24 190 84"/>`,
+    cercle: `<path class="t" d="M50 55H170M110 6V104"/><circle class="b" cx="110" cy="55" r="42"/><path class="m" d="M110 55 142 28V55"/>`,
+    formules: `<path class="t" d="M50 92H190"/><circle class="t" cx="70" cy="92" r="78"/><path class="b" d="M70 92 144 68"/><path class="m" d="M70 92 118 30"/>`,
+    tangente: `<path class="t" d="M14 55H206M70 6V104M150 6V104"/><path class="b" d="M76 104C80 60 104 58 110 55S140 50 144 6"/><path class="m" d="M94 71 126 39"/>`,
     borne: `<path class="t" d="M14 58H206"/><path class="b" d="M40 58H150M40 46V70"/><path class="m" d="M150 30V86"/>`,
     limite: `<path class="t" d="M14 55H206"/><path class="b pt" d="${p(14, n => `M${14 + n * 13.4} ${(55 - 42 * (n % 2 ? -1 : 1) / n).toFixed(1)}h.1`)}"/><path class="m" stroke-dasharray="5 6" d="M14 43H206M14 67H206"/>`,
     adjacentes: `<path class="t" d="M14 55H206"/><path class="b pt" d="${p(12, n => `M${14 + n * 15} ${(55 + 44 / n).toFixed(1)}h.1`)}"/><path class="m pt" d="${p(12, n => `M${14 + n * 15} ${(55 - 40 / n).toFixed(1)}h.1`)}"/>`,
@@ -252,7 +261,7 @@ V.revision = z => {
   const r = Alea(graine()); let k = 0;
   const pose = () => {
     if (k >= l.length) { z.innerHTML = `<div class="page"><h1>Révisions terminées</h1><p class="chapo">Une fiche réussie du premier coup revient dans plus longtemps.</p><div class="actions"><a class="btn" href="#/carnet">Voir mon carnet</a></div></div>`; return; }
-    const id = l[k], ex = r.choix(EXOS[id].exos);
+    const id = l[k], ex = r.choix(EXOS[id].exos.filter(visible));
     z.innerHTML = `<div class="page"><p class="doux">Révision ${k + 1} sur ${l.length}</p><h1>${rendre(fiche(id).titre)}</h1><div id="rev" style="margin-top:1.6rem"><p class="nom-exo">${rendre(ex.nom)}</p></div></div>`;
     Question($("#rev", z), ex.gen(r), { fin: ({ qualite }) => { noter(id, qualite); k++; $("#rev", z).insertAdjacentHTML("beforeend", `<div class="actions"><button type="button" class="btn" id="suivant">${k < l.length ? "Suivante" : "Terminer"}</button></div>`); $("#suivant", z).onclick = pose; $("#suivant", z).focus({ preventScroll: true }); } });
   };

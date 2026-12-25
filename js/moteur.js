@@ -104,7 +104,7 @@ function normaliser(s) {
     .replace(/²/g, "^2").replace(/³/g, "^3").replace(/(^|[^\\a-zA-Z])pi(?![a-zA-Z])/g, "$1π");
   return accolades(s);
 }
-const FONCTIONS_USUELLES = ["exp", "cos", "sin", "ln"];
+const FONCTIONS_USUELLES = ["exp", "cos", "sin", "tan", "ln"];
 function jetons(s) {
   const t = []; let i = 0;
   while (i < s.length) {
@@ -120,7 +120,7 @@ function jetons(s) {
       else throw new ErreurLecture(`Je ne sais pas lire « ${m[0]} » dans ta réponse.`);
       continue;
     }
-    if ((m = s.slice(i).match(/^(exp|cos|sin|sqrt|ln)/))) { t.push(m[1] === "sqrt" ? { k: "sqrt" } : { k: "fn", v: m[1] }); i += m[0].length; continue; }
+    if ((m = s.slice(i).match(/^(exp|cos|sin|tan|sqrt|ln)/))) { t.push(m[1] === "sqrt" ? { k: "sqrt" } : { k: "fn", v: m[1] }); i += m[0].length; continue; }
     if (/[a-zA-Zπ]/.test(c)) { t.push({ k: "v", v: c }); i++; continue; }
     if ("+-*/^(){}[]%∞=;<>≤≥∅!".includes(c)) { t.push({ k: c }); i++; continue; }
     throw new ErreurLecture(`Je ne sais pas lire le caractère « ${c} ».`);
@@ -181,7 +181,17 @@ function lire(s) {
     if (j.k === "∞") return { k: "∞" };
     if (j.k === "fn") {                      // \cos(x), \exp{2x}, \sin x
       if (p >= t.length) throw new ErreurLecture("Il manque ce qui suit « " + j.v + " ».");
-      return { k: "fn", f: j.v, a: voit("(") || voit("{") ? primaire() : facteur() };
+      let exposant = null;                   // \cos^2(x) : le carré de cos(x)
+      if (voit("^")) {
+        p++; if (voit("{")) { p++; exposant = somme(); prend("}"); } else exposant = primaire();
+        const e = sansPar(exposant); if (e.k !== "n" || !qEnt(e.v)) throw new ErreurLecture(`Écris plutôt une fraction : la notation ${j.v} avec un exposant négatif prête à confusion.`);
+        if (p >= t.length) throw new ErreurLecture("Il manque ce qui suit « " + j.v + " ».");
+      }
+      let arg;
+      if (voit("(") || voit("{")) arg = primaire();
+      else { arg = facteur(); while (voit("v") || (voit("frac") && arg.k === "n")) arg = produit(arg, facteur(), false); }   // \cos 2x est cos(2x)
+      const f = { k: "fn", f: j.v, a: arg };
+      return exposant ? { k: "^", a: f, b: exposant } : f;
     }
     if (j.k === ")" || j.k === "}") throw new ErreurLecture("Il y a une parenthèse fermante en trop.");
     throw new ErreurLecture(`Le symbole « ${j.k} » n'est pas attendu à cet endroit.`);

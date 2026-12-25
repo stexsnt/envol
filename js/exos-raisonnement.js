@@ -2,10 +2,6 @@
 /* Exercices du chapitre 1. Même format que js/exos-suites.js. Deux types de réponse de plus :
      cases : plusieurs phrases à cocher ; ordre : une démonstration à remettre dans l'ordre (fabriques dans js/outils.js). */
 
-const ENS = (l, prefixe, erreurs = []) => ({ type: "solutions", valeur: l.length ? l.join(";") : "∅", prefixe, erreurs });
-const accol = l => l.length ? `\\{${l.join("\\,;\\,")}\\}` : "\\varnothing";
-const INT = (a, b, ao, bo, prefixe, erreurs = []) => ({ type: "intervalle", valeur: { a: isFinite(a) ? Q(a) : a, b: isFinite(b) ? Q(b) : b, ao, bo }, prefixe, erreurs });
-const interv = (a, b, ao, bo) => ({ a: isFinite(a) ? Q(a) : a, b: isFinite(b) ? Q(b) : b, ao, bo });
 const tirerEns = (r, max, k) => r.melange(Array.from({ length: max }, (_, i) => i + 1)).slice(0, k).sort((a, b) => a - b);
 const DIT_LOGIQUE = { faux: "Cherche un contre-exemple parmi les nombres simples : 0, 1, un négatif.", indice: "Lis la phrase de gauche à droite : quel nombre est choisi en premier ? Le suivant a-t-il le droit d'en dépendre ?" };
 
