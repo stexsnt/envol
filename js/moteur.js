@@ -553,8 +553,8 @@ function verifier(att, saisie) {
       const v = lireSolutions(saisie, att.lettre || "x"), bon = att._v || (att._v = lireSolutions(att.valeur, att.lettre || "x"));
       if (memesEnsembles(v, bon)) return { etat: "juste" };
       for (const e of att.erreurs || []) if (memesEnsembles(v, lireSolutions(e.valeur, att.lettre || "x"))) return { etat: e.etat || "faux", msg: e.msg };
-      if (v.length < bon.length && v.every(a => bon.some(b => eqSol(a, b)))) return { etat: "faux", msg: `Il manque ${bon.length - v.length > 1 ? "des solutions" : "une solution"} : chaque facteur nul donne une solution.` };
-      if (v.length > bon.length && bon.every(a => v.some(b => eqSol(a, b)))) return { etat: "faux", msg: "Tu as trop de valeurs : vérifie chacune en la remplaçant dans l'équation." };
+      if (v.length < bon.length && v.every(a => bon.some(b => eqSol(a, b)))) return { etat: "faux", msg: att.msgManque || `Il manque ${bon.length - v.length > 1 ? "des solutions" : "une solution"} : chaque facteur nul donne une solution.` };
+      if (v.length > bon.length && bon.every(a => v.some(b => eqSol(a, b)))) return { etat: "faux", msg: att.msgTrop || "Tu as trop de valeurs : vérifie chacune en la remplaçant dans l'équation." };
       return { etat: "faux", msg: "Ce ne sont pas les bonnes solutions." };
     }
     if (att.type === "point") {            // point placé sur un repère (saisie graphique) : « x;y »

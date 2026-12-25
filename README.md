@@ -19,10 +19,13 @@ Aucun serveur, aucun compte, aucune donnée transmise : la progression reste dan
 - Chapitre 6, « Limites, continuité, dérivabilité » : neuf fiches (limite en un point ; calcul de limites ; continuité en un point ; sur un intervalle ;
   dérivabilité ; Rolle et accroissements finis ; inégalité des accroissements finis ; classe C^k et Leibniz ; convexité, avec Jensen en MPSI et MP2I),
   avec le problème « Une heure exactement ».
+- Chapitre 7, « Arithmétique » : sept fiches, dont trois communes à toutes les filières (divisibilité et division euclidienne ; PGCD, PPCM, Euclide ;
+  nombres premiers) et quatre en MPSI et MP2I (Bézout et Gauss ; valuations ; congruences ; inverses modulo n et théorème de Fermat),
+  avec le problème « Huit mélanges pour revenir au départ », accessible à tous.
 - Pour chaque fiche : exercices tirés au hasard (appliquer, chercher), exercices à rédiger avec barème, questions de colle. En plus, un calcul du jour.
 
 Programmes : BO spécial n° 1 du 11 février 2021. Une fiche ou un bloc marqué `mpsi: true` n'apparaît que dans la filière MPSI, MP2I.
-L'arithmétique élémentaire, que les programmes de PCSI et de PTSI placent avec le raisonnement, sera traitée au chapitre 7.
+L'arithmétique élémentaire, que les programmes de PCSI et de PTSI placent avec le raisonnement, est traitée au chapitre 7 (fiches 7.1 à 7.3, sans congruences).
 
 ## Fichiers
 
@@ -44,6 +47,7 @@ Ajouter un chapitre : ses fichiers `cours-x.js`, `exos-x.js`, `problemes-x.js` (
     node tests/numerique-complexes.js 200    même contrôle pour le chapitre 3
     node tests/numerique-techniques.js 200    même contrôle pour le chapitre 4
     node tests/numerique-fonctions.js 200    même contrôle pour le chapitre 6
+    node tests/numerique-arithmetique.js 200    même contrôle pour le chapitre 7
 
 Chaque envoi sur `main` lance ces contrôles puis met le site en ligne (branche `gh-pages`).
 À chaque publication, augmenter le numéro de `CACHE` dans `sw.js`.

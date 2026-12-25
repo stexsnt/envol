@@ -25,7 +25,8 @@ const OUVERTS = {
   complexes: { fiches: COURS_COMPLEXES, exos: EXOS_COMPLEXES, problemes: PROBLEMES_COMPLEXES, dit: "Une seule règle nouvelle, et tout devient plus simple : la trigonométrie, les équations, la géométrie. Si tu n'as pas suivi les maths expertes, commence bien par la première fiche." },
   techniques: { fiches: COURS_TECHNIQUES, exos: EXOS_TECHNIQUES, problemes: PROBLEMES_TECHNIQUES, dit: "Des méthodes de calcul qui serviront toute l'année, en maths comme en physique : étudier, intégrer, résoudre une équation dont l'inconnue est une fonction." },
   suites: { fiches: COURS_SUITES, exos: EXOS_SUITES, problemes: PROBLEMES_SUITES, dit: "De la borne supérieure aux suites récurrentes : lis les fiches dans l'ordre, chacune s'appuie sur la précédente." },
-  fonctions: { fiches: COURS_FONCTIONS, exos: EXOS_FONCTIONS, problemes: PROBLEMES_FONCTIONS, dit: "On démontre enfin les théorèmes de terminale : pourquoi une fonction continue ne saute aucune valeur, pourquoi le signe de la dérivée donne les variations. Lis les fiches dans l'ordre, chacune s'appuie sur les précédentes." }
+  fonctions: { fiches: COURS_FONCTIONS, exos: EXOS_FONCTIONS, problemes: PROBLEMES_FONCTIONS, dit: "On démontre enfin les théorèmes de terminale : pourquoi une fonction continue ne saute aucune valeur, pourquoi le signe de la dérivée donne les variations. Lis les fiches dans l'ordre, chacune s'appuie sur les précédentes." },
+  arithmetique: { fiches: COURS_ARITHMETIQUE, exos: EXOS_ARITHMETIQUE, problemes: PROBLEMES_ARITHMETIQUE, dit: "Diviser, décomposer, compter des restes : peu d'outils, beaucoup d'astuces. Les trois premières fiches sont communes à toutes les filières ; les quatre suivantes, de Bézout à Fermat, sont au programme de MPSI et de MP2I." }
 };
 const EXOS = Object.assign({}, ...Object.values(OUVERTS).map(o => o.exos));
 /* Chapitres dans l'ordre du programme ; x et y : position sur la carte (1440 × 720). */
@@ -100,6 +101,13 @@ function carte() {
 const VIGNETTES = (() => {
   const p = (n, f) => Array.from({ length: n }, (_, k) => f(k + 1)).join("");
   return {
+    division: `<path class="t" d="M10 66H210"/><path class="b" d="M30 50V82M80 50V82M130 50V82M180 50V82"/><path class="m" d="M80 34H114M106 26 114 34 106 42"/><path class="m pt" d="M114 66h.1"/>`,
+    euclide: `<rect class="t" x="40" y="11" width="140" height="88"/><path class="b" d="M128 11V99M128 63H180"/><path class="m" d="M164 63V99M128 63V99H164V63Z"/>`,
+    crible: `<path class="t pt" stroke-linecap="round" style="stroke-width:5" d="M28 14h.1M109 14h.1M163 14h.1M28 34h.1M55 34h.1M82 34h.1M136 34h.1M190 34h.1M28 54h.1M55 54h.1M109 54h.1M163 54h.1M190 54h.1M28 74h.1M82 74h.1M109 74h.1M136 74h.1M163 74h.1M190 74h.1M55 94h.1M109 94h.1M136 94h.1M163 94h.1M190 94h.1"/><path class="m pt" d="M55 14h.1M82 14h.1M136 14h.1M190 14h.1M109 34h.1M163 34h.1M82 54h.1M136 54h.1M55 74h.1M28 94h.1M82 94h.1"/>`,
+    reseau: `<path class="t pt" stroke-linecap="round" style="stroke-width:5" d="M20 15h.1M20 42h.1M20 69h.1M20 96h.1M50 15h.1M50 42h.1M50 69h.1M50 96h.1M80 15h.1M80 42h.1M80 69h.1M80 96h.1M110 15h.1M110 42h.1M110 69h.1M110 96h.1M140 15h.1M140 42h.1M140 69h.1M140 96h.1M170 15h.1M170 42h.1M170 69h.1M170 96h.1M200 15h.1M200 42h.1M200 69h.1M200 96h.1"/><path class="b" d="M8 10 212 102"/><path class="m pt" d="M20 15h.1M80 42h.1M140 69h.1M200 96h.1"/>`,
+    diviseurs: `<path class="t" d="M50 12H170M50 41H170M50 70H170M50 99H170M50 12V99M80 12V99M110 12V99M140 12V99M170 12V99"/><path class="b" d="M50 12H110V99H50Z"/><path class="m" d="M50 41H170V99H50Z"/>`,
+    horloge: `<circle class="t" cx="110" cy="55" r="44"/><path class="b" d="M144 28L153 65L91 95Z"/><path class="m pt" d="M110 11h.1M144 28h.1M153 65h.1M129 95h.1M91 95h.1M67 65h.1M76 28h.1"/>`,
+    cordes: `<circle class="t" cx="110" cy="55" r="44"/><path class="b" d="M134 18L154 61M150 37L98 97M154 61L70 37M122 97L143 84M98 97L77 84M77 84L86 18M66 61L150 37M70 37L122 97M86 18L66 61"/><path class="m" d="M143 84L134 18"/>`,
     logique: `<path class="t" d="M50 20H170M50 55H170M50 90H170M75 8V102M110 8V102M145 8V102"/><path class="b pt" d="M75 55h.1M110 90h.1M145 20h.1M75 90h.1"/><path class="m pt" d="M110 55h.1M145 55h.1"/>`,
     raisonnements: `<path class="t" d="M14 90H206"/><path class="b" d="M26 90C60 90 66 24 100 24H194M182 14 196 24 182 34"/><path class="m" d="M194 74H112M124 64 110 74 124 84"/>`,
     recurrences: `<path class="t" d="M14 92H206"/><path class="b" d="M30 92V34M56 92V34M82 92V34M108 92V34"/><path class="m" d="M134 92 152 38M162 92 188 46"/>`,
