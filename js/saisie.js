@@ -39,11 +39,13 @@ const couperTex = t => {
 const etapesTex = l => l.reduce((g, m) => { if (!g.length || /^\\(?:iff|Longleftrightarrow|Rightarrow)(?![a-zA-Z])/.test(m)) g.push([m]); else g[g.length - 1].push(m); return g; }, []);
 /* Fraction en exposant : un cran plus grande, sinon elle est illisible sur téléphone. */
 const agrandirExposants = t => t.replace(/\^\{((?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*)\}/g, (m, x) => `^{${x.replace(/\\frac/g, "\\tfrac")}}`);
+/* Matrice qui contient des fractions : un peu d'air entre les lignes. */
+const airMatrices = t => t.replace(/\\begin\{(pmatrix|array)\}[\s\S]*?\\end\{\1\}/g, m => /\\frac/.test(m) ? m.replace(/\\\\\[?|\\[a-zA-Z]+/g, x => x === "\\\\" ? "\\\\[6pt]" : x) : m);
 function formule(latex, suite = "") {
-  latex = agrandirExposants(latex).replace(/\\dots(?![a-zA-Z])/g, "\\ldots").replace(/\\overline(\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})/g, "\\mathord{\\overline$1}");   // MathLive colle les signes à la barre     // MathLive ne connaît pas \dots
+  latex = airMatrices(latex); latex = agrandirExposants(latex).replace(/\\dots(?![a-zA-Z])/g, "\\ldots").replace(/\\overline(\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})/g, "\\mathord{\\overline$1}");   // MathLive colle les signes à la barre     // MathLive ne connaît pas \dots
   if (!ML) return `<code>${esc(latex)}</code>`;
   try {
-    const h = /\\(?:frac|binom|sum|prod)(?![a-zA-Z])/.test(latex) ? " haute" : "";     // un peu d'air entre deux lignes de fractions
+    const h = /\\(?:frac|binom|sum|prod|begin\{p?matrix\})(?![a-zA-Z])/.test(latex) ? " haute" : "";     // un peu d'air entre deux lignes de fractions
     let lu = ""; try { lu = ML.convertLatexToSpeakableText(latex); } catch (e) { /* lecture vocale indisponible */ }
     const voix = lu ? ` role="math" aria-label="${esc(lu)}"` : "", l = couperTex(latex);
     if (l.length < 2) return `<span class="f${h}"${voix}>${ML.convertLatexToMarkup(latex)}${h ? suite : ""}</span>${h ? "" : suite}`;     // un bloc en ligne laisserait la ponctuation passer seule à la ligne

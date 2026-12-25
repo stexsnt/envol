@@ -25,6 +25,9 @@ Aucun serveur, aucun compte, aucune donnée transmise : la progression reste dan
 - Chapitre 8, « Structures algébriques », réservé à MPSI et MP2I : six fiches (lois internes ; groupes ; sous-groupes ; morphismes ; anneaux ;
   corps, sous-anneaux et morphismes d'anneaux), avec le problème « Le numéro de la maison ». Un chapitre marqué `mpsi: true` dans `CHAPITRES`
   n'apparaît pas en PCSI et PTSI.
+- Chapitre 9, « Matrices et systèmes », commun à toutes les filières : sept fiches (produit ; transposée, matrices symétriques ; puissances ;
+  opérations élémentaires et pivot ; systèmes AX = B ; matrices inversibles ; matrices diagonales et triangulaires), avec le problème
+  « La tortue rentre-t-elle chez elle ? ». Une réponse `nuplet` avec `matrice: p` se saisit dans une grille à p colonnes.
 - Pour chaque fiche : exercices tirés au hasard (appliquer, chercher), exercices à rédiger avec barème, questions de colle. En plus, un calcul du jour.
 
 Programmes : BO spécial n° 1 du 11 février 2021. Une fiche ou un bloc marqué `mpsi: true` n'apparaît que dans la filière MPSI, MP2I.
@@ -52,6 +55,7 @@ Ajouter un chapitre : ses fichiers `cours-x.js`, `exos-x.js`, `problemes-x.js` (
     node tests/numerique-fonctions.js 200    même contrôle pour le chapitre 6
     node tests/numerique-arithmetique.js 200    même contrôle pour le chapitre 7
     node tests/numerique-structures.js 200    même contrôle pour le chapitre 8
+    node tests/numerique-matrices.js 200    même contrôle pour le chapitre 9
 
 Chaque envoi sur `main` lance ces contrôles puis met le site en ligne (branche `gh-pages`).
 À chaque publication, augmenter le numéro de `CACHE` dans `sw.js`.
