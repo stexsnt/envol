@@ -44,7 +44,7 @@ function formule(latex, suite = "") {
     const h = /\\(?:frac|binom|sum|prod)(?![a-zA-Z])/.test(latex) ? " haute" : "";     // un peu d'air entre deux lignes de fractions
     let lu = ""; try { lu = ML.convertLatexToSpeakableText(latex); } catch (e) { /* lecture vocale indisponible */ }
     const voix = lu ? ` role="math" aria-label="${esc(lu)}"` : "", l = couperTex(latex);
-    if (l.length < 2) return `<span class="f${h}"${voix}>${ML.convertLatexToMarkup(latex)}</span>${suite}`;
+    if (l.length < 2) return `<span class="f${h}"${voix}>${ML.convertLatexToMarkup(latex)}${h ? suite : ""}</span>${h ? "" : suite}`;     // un bloc en ligne laisserait la ponctuation passer seule à la ligne
     let n = 0;
     const html = etapesTex(l).map(g => `<span class="etape-f">${g.map(m => { const fin = ++n === l.length ? suite : ""; return `<span>${ML.convertLatexToMarkup(n > 1 ? espacer(m) : m)}${fin}</span>`; }).join("")}</span>`).join("");
     return `<span class="f longue${h}"${voix}>${html}</span>`;

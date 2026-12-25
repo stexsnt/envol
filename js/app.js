@@ -364,12 +364,15 @@ function poserTheme() { const t = S.theme === "auto" ? (nuit.matches ? "sombre" 
 nuit.addEventListener("change", poserTheme);
 const poserFiliere = () => $$(".filiere button").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === S.filiere));
 const RUBRIQUE = { "": "accueil", accueil: "accueil", fiches: "fiches", fiche: "fiches", entrainement: "entrainement", exercices: "entrainement", calcul: "entrainement", probleme: "entrainement", colle: "colle", carnet: "carnet", revision: "carnet" };
+/* Textes fixes des pages : pas de « ? » ni de « : » seul en début de ligne. */
+function collerPonctuation(z) { const w = document.createTreeWalker(z, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode; if (/ [?!:;»]/.test(n.data)) n.data = n.data.replace(/(\S) (?=[?!:;»](?:\s|$))/g, "$1\u00a0"); } }
 function aller() {
   clearInterval(minuterie);
   const z = $("#app"), [page = "", a, b, c] = location.hash.replace(/^#\/?/, "").split("/");
   try { if (window.mathVirtualKeyboard) mathVirtualKeyboard.hide(); } catch (e) { /* rien */ }
   $$(".menu a").forEach(l => { if (l.dataset.nav === (RUBRIQUE[page] || "accueil")) l.setAttribute("aria-current", "page"); else l.removeAttribute("aria-current"); });
   (Object.prototype.hasOwnProperty.call(V, page) ? V[page] : V.accueil)(z, a, b, c);
+  collerPonctuation(z);
   const f = page === "fiche" || page === "exercices" ? fiche(a) : null, h = $("h1", z);
   document.title = (f ? `${page === "exercices" ? "Exercices : " : ""}${f.titreSimple || f.titre}, ` : page && h ? h.textContent.trim() + ", " : "") + "Envol";
   window.scrollTo(0, 0); if (page) z.focus({ preventScroll: true });
