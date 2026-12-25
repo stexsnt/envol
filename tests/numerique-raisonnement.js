@@ -83,3 +83,11 @@ const q = PB[0].parties.flatMap(p => p.questions).filter(x => x.attendu); const 
 const total = Object.entries(E).flatMap(([id, e]) => e.exos.map(x => id + x.nom)), restent = total.filter(x => !faitsNoms.has(x)).length;
 console.log(ko ? `\n${ko} écart(s) sur ${faits}.` : `Chapitre 1 : ${faits} exercices recalculés, aucun écart. ${restent} exercices de lecture ou de démonstration ne se recalculent pas.`);
 process.exitCode = ko ? 1 : 0;
+/* « Qui dépend de qui ? » : une seule proposition doit convenir. On teste chaque choix avec de grandes et de petites valeurs. */
+{ let faux = 0; const e = E.logique.exos.find(x => x.nom === "Qui dépend de qui ?");
+  for (let k = 0; k < K; k++) { const q = e.gen(Alea(k * 31 + 5)), al = /alpha/.test(q.enonce), c = q.attendu.choix, num = s => s.replace(/\$/g, "").replace(/^.*?(=|\\geqslant)\s*/, "");
+    const marche = t => { if (/\|x\||\{n-/.test(t)) return false; const ex = num(t);
+      if (al) { const a = +q.enonce.match(/\|(\d)x\|/)[1]; return [1e-3, .4, 5].every(eps => a * v(ex.replace(/\\varepsilon/g, "z"), "z", eps) <= eps + 1e-12); }
+      const [a, b] = m(q.enonce, /Rightarrow\s*(\d)n\+(\d)\\geqslant A/).map(Number); return [-50, 0, 7, 1000].every(A => { const N = Math.max(0, Math.ceil(v(ex.replace(/A/g, "z"), "z", A) - 1e-9)); return a * N + b >= A; }); };
+    if (c.some((t, i) => marche(t) !== (i === q.attendu.valeur))) { faux++; if (faux < 3) console.log("Qui dépend de qui :", q.enonce, c.map(marche)); } }
+  console.log(faux ? `${faux} écart(s) sur « Qui dépend de qui ? »` : "« Qui dépend de qui ? » : une seule proposition convient à chaque fois."); if (faux) process.exitCode = 1; }
