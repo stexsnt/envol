@@ -80,6 +80,7 @@ L'arithmétique élémentaire, que les programmes de PCSI et de PTSI placent ave
 
 Ajouter un chapitre : ses fichiers `cours-x.js`, `exos-x.js`, `problemes-x.js` (et `figures-x.js`), une ligne dans `OUVERTS`, les balises
 `<script>` d'`index.html`, la liste de `sw.js`, le nom du chapitre dans `CHAP` (`tests/verifier.js`), et les vignettes dans `js/app.js`.
+`node tests/carte.js` (à lancer à la main, avec Playwright et un serveur local sur le port 8799) vérifie que chaque lien de la carte reçoit bien le clic, de 901 à 2560 px. À relancer après tout changement de la carte ou du texte d'accueil.
 
 ## Vérifier et publier
 

@@ -85,6 +85,8 @@ button * { pointer-events: none; }
 /* ---------- Accueil : la carte ---------- */
 .releve { position: relative; background: var(--relief0); overflow: hidden; border-bottom: 1px solid var(--trait); }
 .releve-texte { position: relative; z-index: 2; max-width: 46rem; width: fit-content; padding: clamp(2rem, 4vw, 3.8rem) var(--marge) 0; }
+/* Le bloc de texte passe devant la carte : il laisse passer les clics, sauf sur ses boutons. */
+.releve-texte { pointer-events: none; } .releve-texte a, .releve-texte button { pointer-events: auto; }
 .releve-texte .btn.secondaire { background: var(--papier); } .releve-texte > p { font-size: 1.125rem; max-width: 30em; margin: 1.2rem 0 0; }
 .massif { position: relative; width: 100%; aspect-ratio: 1440 / 720; max-height: 800px; margin-top: -25.5rem; }
 .massif > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -261,8 +263,8 @@ math-field[readonly] { border-style: dashed; } math-field::part(menu-toggle) { d
 .pied { border-top: 1px solid var(--trait); padding: 1.6rem var(--marge); font-size: .9rem; display: flex; flex-wrap: wrap; gap: .4rem 2rem; align-items: center; } .pied p { margin: 0; } .pied nav { display: flex; flex-wrap: wrap; gap: 0 1.2rem; margin-left: auto; align-items: center; } .pied a { display: inline-flex; min-height: 44px; align-items: center; }
 
 /* ---------- Écrans moyens et téléphone ---------- */
-@media (max-width: 1240px) { .massif { margin-top: 1rem; } .releve-texte { max-width: 46rem; } }
-@media (max-width: 1240px) and (min-width: 901px) { .massif { aspect-ratio: 1440 / 780; } .sommet { font-size: .78rem; width: 8rem; margin-left: -4rem; } }
+@media (max-width: 1300px) { .massif { margin-top: 1rem; } .releve-texte { max-width: 46rem; } }
+@media (max-width: 1300px) and (min-width: 901px) { .massif { aspect-ratio: 1440 / 1000; margin-top: -9rem; } .sommet { font-size: .75rem; width: 7.4rem; margin-left: -3.7rem; } }
 @media (max-width: 900px) {
   :root { --bas: calc(62px + env(safe-area-inset-bottom)); }
   .menu { position: fixed; inset: auto 0 0 0; z-index: 25; justify-content: space-around; gap: 0; margin: 0; padding: 0 4px env(safe-area-inset-bottom); background: var(--papier); border-top: 1px solid var(--trait); }
