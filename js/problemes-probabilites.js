@@ -1,0 +1,49 @@
+"use strict";
+/* Problème original du chapitre 16 : les tests par groupes (Robert Dorfman, 1943).
+   Fiches utiles : 16.3, 16.7, 16.9 et 16.10. Accessible à toutes les filières. */
+const PROBLEMES_PROBABILITES = [{
+  id: "tests-groupes", titre: "Tester par groupes", minutes: 110, fiches: ["independance", "esperance", "covariance", "concentration"],
+  intro: T`En 1943, l'économiste américain Robert Dorfman cherche à dépister une maladie rare chez un très grand nombre de personnes, avec le moins d'analyses de sang possible. Son idée : mélanger un peu du sang de plusieurs personnes, et analyser le mélange. Si le résultat est négatif, tout le groupe est rassuré avec une seule analyse. Sinon, on reprend chaque personne une par une. La même idée a servi pendant l'épidémie de Covid-19. Dans ce problème, chaque personne est malade avec la probabilité $p$, où $0<p<1$, et on pose $q=1-p$. Les états de santé sont <strong>indépendants</strong>, et les analyses ne se trompent jamais : un mélange est positif si et seulement si l'une au moins des personnes est malade.`,
+  parties: [
+    { titre: "A. Un seul groupe", questions: [
+      { pts: 1, enonce: T`On mélange le sang de $3$ personnes, avec $p=0{,}1$. $T$ est le nombre total d'analyses nécessaires pour ce groupe. Calculer $E(T)$.`,
+        attendu: PR(Q(1813, 1000), [[Q(813, 1000), "Il faut aussi compter l'analyse du mélange."], [Q(3187, 1000), T`As-tu échangé les deux probabilités ?`], [Q(13, 10), T`Quelle est la probabilité qu'une personne au moins soit malade ?`]], { prefixe: "E(T)=" }),
+        indices: [T`Quelles sont les deux valeurs possibles de $T$ ?`],
+        correction: T`$T=1$ si les trois personnes sont saines, avec la probabilité $0{,}9^3=0{,}729$. Sinon, $T=4$. Donc $E(T)=0{,}729+4\times0{,}271=1{,}813$, au lieu de $3$ analyses.` },
+      { pts: 2, enonce: T`Cas général : le groupe compte $k\geqslant2$ personnes. Donner la loi de $T$. Montrer que $E(T)=k+1-kq^k$ et que $V(T)=k^2q^k(1-q^k)$.`,
+        indices: [T`Écris $T=1+kB$, où $B$ suit une loi de Bernoulli.`],
+        corrige: [T`Par indépendance, les $k$ personnes sont toutes saines avec la probabilité $q^k$. Donc $P(T=1)=q^k$ et $P(T=k+1)=1-q^k$.`, T`Soit $B$ l'indicatrice de l'événement « le mélange est positif » : $B$ suit la loi de Bernoulli de paramètre $1-q^k$, et $T=1+kB$.`, T`Donc $E(T)=1+k(1-q^k)=k+1-kq^k$ et $V(T)=k^2V(B)=k^2q^k(1-q^k)$.`] },
+      { pts: 3, enonce: T`Montrer que grouper par $k$ fait gagner des analyses en moyenne si et seulement si $q>k^{-1/k}$. En étudiant $x\mapsto\frac{\ln x}{x}$, en déduire que, si $p\geqslant1-3^{-1/3}\approx0{,}31$, aucune taille de groupe n'est intéressante.`,
+        indices: [T`Compare $E(T)$ à $k$, le nombre d'analyses sans mélange.`, T`$k^{-1/k}=e^{-\frac{\ln k}{k}}$. Pour quel entier $k$ ce nombre est-il le plus petit ?`],
+        corrige: [T`On gagne si $E(T)<k$, c'est-à-dire $kq^k>1$, soit $q^k>\frac1k$, ou encore $q>k^{-1/k}$, car $x\mapsto x^k$ est strictement croissante sur $[0\,;\,+\infty[$.`, T`$k^{-1/k}=e^{-g(k)}$ avec $g(x)=\frac{\ln x}{x}$ et $g'(x)=\frac{1-\ln x}{x^2}$ : $g$ est croissante sur $]0\,;\,e]$, puis décroissante. Sur les entiers, son maximum est donc $g(2)$ ou $g(3)$.`, T`$g(2)=\frac{\ln8}{6}$ et $g(3)=\frac{\ln9}{6}$ : le maximum est $g(3)$. Le plus petit des nombres $k^{-1/k}$ est donc $3^{-1/3}$.`, T`Si $p\geqslant1-3^{-1/3}$, alors $q\leqslant3^{-1/3}\leqslant k^{-1/k}$ pour tout $k\geqslant2$ : on ne gagne jamais rien. Quand la maladie est fréquente, presque tous les mélanges sont positifs.`] }
+    ] },
+    { titre: "B. Une bonne taille de groupe", questions: [
+      { pts: 2, enonce: T`On note $c(k)=\frac{E(T)}{k}$ le nombre moyen d'analyses par personne. Montrer que $q^k\geqslant1-kp$, puis que $c(k)\leqslant\frac1k+kp$.`,
+        indices: [T`$1-q^k$ est la probabilité d'une réunion de $k$ événements.`],
+        corrige: [T`$1-q^k$ est la probabilité que l'une au moins des $k$ personnes soit malade. La probabilité d'une réunion est inférieure ou égale à la somme des probabilités : $1-q^k\leqslant kp$.`, T`Une récurrence convient aussi.`, T`$c(k)=1+\frac1k-q^k\leqslant1+\frac1k-(1-kp)=\frac1k+kp$.`] },
+      { pts: 2, enonce: T`Étudier la fonction $x\mapsto\frac1x+px$ sur $]0\,;\,+\infty[$. En choisissant pour $k$ le plus petit entier supérieur ou égal à $\frac{1}{\sqrt p}$, montrer que $c(k)\leqslant2\sqrt p+p$.`,
+        indices: [T`Pourquoi a-t-on $\frac{1}{\sqrt p}\leqslant k<\frac{1}{\sqrt p}+1$ ?`],
+        corrige: [T`La dérivée est $p-\frac{1}{x^2}$ : le minimum est atteint en $x=\frac{1}{\sqrt p}$, et il vaut $2\sqrt p$. Il faut donc des groupes d'environ $\frac{1}{\sqrt p}$ personnes.`, T`Avec cet entier $k$, qui est au moins $2$ car $\frac{1}{\sqrt p}>1$, on a $\frac1k\leqslant\sqrt p$ et $kp<\Big(\frac{1}{\sqrt p}+1\Big)p=\sqrt p+p$. On additionne : $c(k)\leqslant2\sqrt p+p$.`, T`Plus la maladie est rare, plus le gain est grand : le nombre moyen d'analyses par personne tend vers $0$ avec $p$.`] },
+      { pts: 1, enonce: T`Une personne sur $100$ est malade. On teste $1000$ personnes par groupes de $10$. Quel majorant du nombre moyen total d'analyses la question 4 donne-t-elle ?`,
+        attendu: ND(200, [[100, "Il faut aussi compter les personnes reprises une par une."], [1000, "C'est le nombre d'analyses sans mélange."], [20, "C'est le majorant pour 100 personnes."]]),
+        indices: [T`Que vaut $\frac1k+kp$ ?`],
+        correction: T`$\frac{1}{10}+10\times\frac{1}{100}=\frac15$ : au plus $1000\times\frac15=200$ analyses en moyenne, soit cinq fois moins que sans mélange. (La valeur exacte est environ $196$.)` }
+    ] },
+    { titre: "C. Ranger les personnes en carré", questions: [
+      { pts: 2, enonce: T`On place maintenant $k^2$ personnes dans un carré de $k$ lignes et $k$ colonnes. On analyse le mélange de chaque ligne et celui de chaque colonne. Soit une personne donnée, $L$ l'événement « le mélange de sa ligne est positif » et $C$ « le mélange de sa colonne est positif ». Calculer $P(\overline L)$, $P(\overline C)$ et $P(\overline L\cap\overline C)$. En déduire que $\mathrm{Cov}(1_L,1_C)=pq^{2k-1}$. Pourquoi son signe est-il naturel ?`,
+        indices: [T`Combien de personnes y a-t-il en tout dans la ligne et la colonne ?`, T`Quel lien y a-t-il entre $1_L$ et $1_{\overline L}$ ?`],
+        corrige: [T`$P(\overline L)=P(\overline C)=q^k$. La ligne et la colonne se croisent : elles contiennent $2k-1$ personnes en tout, donc $P(\overline L\cap\overline C)=q^{2k-1}$.`, T`$1_L=1-1_{\overline L}$ et $1_C=1-1_{\overline C}$, donc $\mathrm{Cov}(1_L,1_C)=\mathrm{Cov}(1_{\overline L},1_{\overline C})=q^{2k-1}-q^{2k}=q^{2k-1}(1-q)=pq^{2k-1}$.`, T`Elle est strictement positive : la personne du croisement, si elle est malade, rend positives à la fois la ligne et la colonne.`] },
+      { pts: 3, enonce: T`On reprend une par une les personnes dont la ligne et la colonne sont toutes les deux positives. Montrer que le nombre moyen d'analyses par personne est $d(k)=\frac2k+1-2q^k+q^{2k-1}$. Avec $p=0{,}01$, on donne $0{,}99^{10}\approx0{,}904$, $0{,}99^{25}\approx0{,}778$ et $0{,}99^{49}\approx0{,}611$. Comparer $c(10)$ et $d(25)$.`,
+        indices: [T`Combien de mélanges analyse-t-on ? Quelle est la probabilité qu'une personne donnée soit reprise ?`, T`Utilise la linéarité de l'espérance.`],
+        corrige: [T`On analyse $2k$ mélanges pour $k^2$ personnes, soit $\frac2k$ par personne.`, T`Une personne est reprise avec la probabilité $P(L\cap C)=1-P(\overline L\cup\overline C)=1-2q^k+q^{2k-1}$.`, T`Par linéarité de l'espérance, qui ne demande aucune indépendance, le nombre moyen total d'analyses est $2k+k^2(1-2q^k+q^{2k-1})$. On divise par $k^2$.`, T`$c(10)=1+0{,}1-0{,}904\approx0{,}196$ et $d(25)\approx0{,}08+1-1{,}556+0{,}611\approx0{,}135$. Le carré demande encore moins d'analyses, avec des mélanges plus grands. Encore faut-il que l'analyse reste fiable quand le sang d'un malade est dilué $25$ fois : ce n'est plus une question de mathématiques.`] }
+    ] },
+    { titre: "D. Prévoir son stock", questions: [
+      { pts: 2, enonce: T`On revient aux groupes, avec $1000$ personnes en $100$ groupes de $10$, et $p=0{,}01$. $S$ est le nombre total d'analyses. On prend $q^{10}\approx0{,}9044$. Calculer des valeurs approchées de $E(S)$ et de $V(S)$. En déduire que $300$ analyses suffisent, avec une probabilité d'au moins $0{,}9$.`,
+        indices: [T`$S$ est une somme de $100$ variables indépendantes. Laquelle des hypothèses sert pour la variance ?`, T`Si $S>300$, que dire de l'écart entre $S$ et $E(S)$ ?`],
+        corrige: [T`Les $100$ groupes sont indépendants, d'après le lemme des coalitions. $E(S)=100(11-10q^{10})\approx195{,}6$. Les variances s'ajoutent : $V(S)=100\times100q^{10}(1-q^{10})\approx10\,000\times0{,}0865=865$.`, T`$S>300$ entraîne $|S-E(S)|\geqslant104$. L'inégalité de Bienaymé-Tchebychev donne $P(S>300)\leqslant\frac{865}{104^2}\approx0{,}08$.`, T`La probabilité que $300$ analyses suffisent est donc d'au moins $0{,}92$. C'est un minorant prudent : en réalité, le risque est bien plus faible.`] },
+      { pts: 2, enonce: T`On change d'hypothèse. Les $k$ personnes d'un groupe vivent ensemble : elles sont toutes malades, avec la probabilité $p$, ou toutes saines. $T'$ est le nombre d'analyses du groupe. Calculer $E(T')$ et la comparer à $E(T)$. Quel conseil pratique en tirer ?`,
+        indices: [T`Avec quelle probabilité le mélange est-il positif ?`],
+        corrige: [T`Le mélange est positif avec la probabilité $p$ : $E(T')=1+kp$.`, T`$E(T)=1+k(1-q^k)$. Comme $0<q<1$ et $k\geqslant2$, $q^k<q$, donc $1-q^k>1-q=p$. Ainsi $E(T')<E(T)$.`, T`Il vaut mieux mettre dans un même mélange les personnes qui vivent ou travaillent ensemble : les malades se retrouvent dans peu de groupes. Ici, la dépendance rend service.`] }
+    ] }
+  ]
+}];

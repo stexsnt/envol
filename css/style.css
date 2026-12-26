@@ -301,3 +301,8 @@ math-field[readonly] { border-style: dashed; } math-field::part(menu-toggle) { d
   .b-methode dt, .pieges h3, .b-methode h2, .atoi h2 { break-after: avoid; } .atoi, .pieges > div, .demo-papier li, .b-prop li { break-inside: avoid; } p { orphans: 2; widows: 2; }
   .page { padding: 0; max-width: none; }
 }
+/* Loi d'une variable, loi conjointe */
+table.loi { margin: .7em 0; border-collapse: collapse; font-size: .92em; line-height: 1.3; }
+table.loi :is(th, td) { padding: .38em clamp(.42em, 2vw, .8em); text-align: center; font-weight: 400; }
+table.loi thead th { border-bottom: 1.5px solid currentColor; }
+table.loi tr > th:first-child { border-right: 1.5px solid currentColor; }
