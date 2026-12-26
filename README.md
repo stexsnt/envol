@@ -32,6 +32,9 @@ Aucun serveur, aucun compte, aucune donnée transmise : la progression reste dan
   dérivation et formule de Taylor ; irréductibles et factorisation ; éléments simples) et trois en MPSI et MP2I (PGCD, Bézout et Gauss ;
   interpolation de Lagrange ; fractions rationnelles), avec le problème « Des dés différents, les mêmes sommes », accessible à tous.
   Une réponse `expr` avec `lettre: "X"` accepte aussi `x`, et la forme `irreductibles` admet les facteurs de degré 2 sans racine réelle.
+- Chapitre 11, « Analyse asymptotique », premier du second semestre, commun à toutes les filières : huit fiches (petit o et grand O ; équivalents ;
+  développements limités ; Taylor-Young et développements usuels ; opérations ; limites, tangentes, asymptotes ; suites ; développements
+  asymptotiques, avec la formule de Stirling en MPSI et MP2I), avec le problème « Des décimales de π sans ajouter de côtés ».
 - Pour chaque fiche : exercices tirés au hasard (appliquer, chercher), exercices à rédiger avec barème, questions de colle. En plus, un calcul du jour.
 
 Programmes : BO spécial n° 1 du 11 février 2021. Une fiche ou un bloc marqué `mpsi: true` n'apparaît que dans la filière MPSI, MP2I.
@@ -61,6 +64,7 @@ Ajouter un chapitre : ses fichiers `cours-x.js`, `exos-x.js`, `problemes-x.js` (
     node tests/numerique-structures.js 200    même contrôle pour le chapitre 8
     node tests/numerique-matrices.js 200    même contrôle pour le chapitre 9
     node tests/numerique-polynomes.js 200    même contrôle pour le chapitre 10 (environ une minute)
+    node tests/numerique-asymptotique.js 200    même contrôle pour le chapitre 11
 
 Chaque envoi sur `main` lance ces contrôles puis met le site en ligne (branche `gh-pages`).
 À chaque publication, augmenter le numéro de `CACHE` dans `sw.js`.
