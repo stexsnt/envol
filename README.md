@@ -35,6 +35,10 @@ Aucun serveur, aucun compte, aucune donnée transmise : la progression reste dan
 - Chapitre 11, « Analyse asymptotique », premier du second semestre, commun à toutes les filières : huit fiches (petit o et grand O ; équivalents ;
   développements limités ; Taylor-Young et développements usuels ; opérations ; limites, tangentes, asymptotes ; suites ; développements
   asymptotiques, avec la formule de Stirling en MPSI et MP2I), avec le problème « Des décimales de π sans ajouter de côtés ».
+- Chapitre 12, « Espaces vectoriels, applications linéaires » : dix fiches (sous-espaces ; Vect ; familles libres et bases ; somme de deux
+  sous-espaces ; dimension ; rang et formule de Grassmann ; noyau et image ; théorème du rang ; projecteurs et symétries ; hyperplans, avec les
+  sous-espaces affines en MPSI et MP2I), avec le problème « Combien de réactions faut-il mesurer ? ». Les hyperplans ne sont pas au programme de
+  PTSI : la fiche le dit. Les matrices d'applications linéaires sont renvoyées au chapitre 13.
 - Pour chaque fiche : exercices tirés au hasard (appliquer, chercher), exercices à rédiger avec barème, questions de colle. En plus, un calcul du jour.
 
 Programmes : BO spécial n° 1 du 11 février 2021. Une fiche ou un bloc marqué `mpsi: true` n'apparaît que dans la filière MPSI, MP2I.
@@ -65,6 +69,7 @@ Ajouter un chapitre : ses fichiers `cours-x.js`, `exos-x.js`, `problemes-x.js` (
     node tests/numerique-matrices.js 200    même contrôle pour le chapitre 9
     node tests/numerique-polynomes.js 200    même contrôle pour le chapitre 10 (environ une minute)
     node tests/numerique-asymptotique.js 200    même contrôle pour le chapitre 11
+    node tests/numerique-espaces.js 200    même contrôle pour le chapitre 12
 
 Chaque envoi sur `main` lance ces contrôles puis met le site en ligne (branche `gh-pages`).
 À chaque publication, augmenter le numéro de `CACHE` dans `sw.js`.

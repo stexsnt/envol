@@ -30,7 +30,8 @@ const OUVERTS = {
   structures: { fiches: COURS_STRUCTURES, exos: EXOS_STRUCTURES, problemes: PROBLEMES_STRUCTURES, dit: "Oublier la nature des objets pour ne garder que les règles du calcul. Peu de nouveaux résultats, beaucoup de vocabulaire : chaque mot décrit une situation que tu connais déjà. Ce chapitre est réservé à MPSI et MP2I." },
   matrices: { fiches: COURS_MATRICES, exos: EXOS_MATRICES, problemes: PROBLEMES_MATRICES, dit: "Le langage de toute l'algèbre linéaire. Un produit, des opérations sur les lignes, et un système devient une seule égalité. Lis les fiches dans l'ordre : l'inverse, à la fiche 9.6, se sert du pivot de la fiche 9.4." },
   polynomes: { fiches: COURS_POLYNOMES, exos: EXOS_POLYNOMES, problemes: PROBLEMES_POLYNOMES, dit: "On divise les polynômes comme les entiers, et les racines remplacent les nombres premiers. Lis les fiches dans l'ordre. Les trois dernières, PGCD, interpolation de Lagrange et théorie des fractions, sont au programme de MPSI et de MP2I ; la décomposition en éléments simples, à la fiche 10.6, sert dans toutes les filières." },
-  asymptotique: { fiches: COURS_ASYMPTOTIQUE, exos: EXOS_ASYMPTOTIQUE, problemes: PROBLEMES_ASYMPTOTIQUE, dit: "Le premier chapitre du second semestre, et l'un des plus utiles en physique : savoir ce que l'on peut négliger, et jusqu'où. Lis les fiches dans l'ordre. Les développements usuels de la fiche 11.4 s'apprennent par cœur." }
+  asymptotique: { fiches: COURS_ASYMPTOTIQUE, exos: EXOS_ASYMPTOTIQUE, problemes: PROBLEMES_ASYMPTOTIQUE, dit: "Le premier chapitre du second semestre, et l'un des plus utiles en physique : savoir ce que l'on peut négliger, et jusqu'où. Lis les fiches dans l'ordre. Les développements usuels de la fiche 11.4 s'apprennent par cœur." },
+  espaces: { fiches: COURS_ESPACES, exos: EXOS_ESPACES, problemes: PROBLEMES_ESPACES, dit: "Le cœur de l'algèbre linéaire, et le chapitre le plus long du second semestre. Peu de calculs, beaucoup de mots précis : lis les fiches dans l'ordre, et refais les démonstrations. Les hyperplans, à la fiche 12.10, ne sont pas au programme de PTSI. Les matrices d'applications linéaires sont pour le chapitre suivant." }
 };
 const EXOS = Object.assign({}, ...Object.values(OUVERTS).map(o => o.exos));
 /* Chapitres dans l'ordre du programme ; x et y : position sur la carte (1440 × 720). */
@@ -46,7 +47,7 @@ const CHAPITRES = [
   { id: "matrices", nom: "Matrices et systèmes", dom: "lineaire", s: 1, x: 590, y: 645 },
   { id: "polynomes", nom: "Polynômes", dom: "algebre", s: 1, x: 575, y: 395 },
   { id: "asymptotique", nom: "Analyse asymptotique", dom: "analyse", s: 2, x: 880, y: 380 },
-  { id: "espaces", nom: "Espaces vectoriels", dom: "lineaire", s: 2, x: 780, y: 580 },
+  { id: "espaces", nom: "Espaces vectoriels, applications linéaires", dom: "lineaire", s: 2, x: 780, y: 580 },
   { id: "determinants", nom: "Déterminants", dom: "lineaire", s: 2, x: 945, y: 505 },
   { id: "integration", nom: "Intégration", dom: "analyse", s: 2, x: 1015, y: 305 },
   { id: "denombrement", nom: "Dénombrement", dom: "proba", s: 2, x: 960, y: 645 },
@@ -134,6 +135,16 @@ const VIGNETTES = (() => {
     euclidepoly: `<path class="t" d="M20 96H200"/><path class="b" d="M36 28H54V52H36ZM36 52H54V74H36ZM122 28H140V52H122ZM122 52H140V74H122ZM164 74H182V96H164Z"/><path class="m" d="M36 74H54V96H36ZM58 74H76V96H58ZM100 74H118V96H100ZM122 74H140V96H122Z"/>`,
     lagrangepoly: `<path class="t" d="M14 70H206M20 24C70 100 120 84 200 50M20 92C70 30 120 40 200 96"/><path class="b" d="M20 16C60 100 130 110 200 18"/><path class="m pt" d="M44 53h.1M110 84h.1M176 48h.1"/>`,
     asymptotefrac: `<path class="t" d="M14 84H206M92 6V104"/><path class="m" d="M20 100 204 14"/><path class="b" d="M14 104C50 86 78 90 86 104M98 6C104 60 130 46 206 10"/>`,
+    sevfig: `<path class="t" d="M14 55H206M110 6V104"/><path class="b" d="M22 99 198 11"/><path class="m" d="M110 55 154 33M145 33 154 33 149 41M110 55 66 77M75 77 66 77 71 69"/><path class="m pt" d="M110 55h.1"/>`,
+    vectfig: `<path class="t" d="M40 78 96 98 184 56 128 36ZM68 88 156 46M58 69 114 89M77 60 133 80M96 51 152 71"/><path class="b" d="M96 71 124 81M96 71 134 53"/><path class="m pt" d="M96 71h.1"/>`,
+    basefig: `<path class="t" d="M14 92 118 40M44 102 170 39M84 107 206 46M22 60 62 108M60 41 112 103M98 22 160 96M140 6 200 78"/><path class="b" d="M64 92 104 72M96 71 104 72 99 79"/><path class="m" d="M64 92 47 72M47 81 47 72 55 74"/><path class="m pt" d="M127 60h.1"/>`,
+    sommefig: `<path class="t" d="M14 92 206 60M52 104 96 6"/><path class="b" d="M58 85 150 69"/><path class="m" d="M58 85 86 23"/><path class="t" d="M86 23 178 7M150 69 178 7"/><path class="m pt" d="M178 7h.1"/>`,
+    degresfig: `<path class="t" d="M30 26H190M30 55H190M30 84H190"/><path class="b pt" d="M70 26h.1M140 55h.1"/><path class="m pt" d="M96 84h.1"/>`,
+    grassmannfig: `<path class="b" d="M26 70 92 96 194 60 128 34Z"/><path class="m" d="M88 6 134 24V102L88 84Z"/><path class="t" d="M88 55 134 73"/><path class="m pt" d="M111 64h.1"/>`,
+    noyaufig: `<path class="t" d="M110 10V100M12 88 96 46M12 58 96 16"/><path class="b" d="M12 73 96 31"/><path class="t" d="M130 90 200 20"/><path class="m pt" d="M54 52h.1M165 55h.1"/><path class="m" d="M64 50C94 40 124 40 152 52"/>`,
+    rangfig: `<path class="b" d="M20 12H78V32H20ZM142 12H200V32H142ZM20 44H78V64H20ZM142 44H200V64H142ZM84 22H134M84 54H134"/><path class="m" d="M20 76H78V96H20ZM84 86H160"/><path class="m pt" d="M171 86h.1"/>`,
+    projfig: `<path class="t" d="M14 86 206 48M62 104 104 6"/><path class="b" d="M83 72 143 60"/><path class="m" d="M162 16 124 104"/><path class="b pt" d="M143 60h.1"/><path class="m pt" d="M162 16h.1M124 104h.1"/>`,
+    hyperfig: `<path class="t" d="M14 40 102 4M14 64 160 4M60 104 206 44M118 104 206 68M110 6V104"/><path class="b" d="M14 94 206 15"/><path class="m" d="M110 55 124 88M116 84 124 88 127 80"/>`,
     petito: `<path class="t" d="M20 96H204M28 8V102"/><path class="m" d="M28 96 188 12"/><path class="b" d="M28 96C90 94 140 80 188 44"/><path class="t" d="M188 12V96"/><path class="m pt" d="M188 12h.1"/>`,
     equivalentfig: `<path class="t" d="M14 55H206M110 6V104"/><path class="m" d="M38 104 182 6"/><path class="b" d="M20 66C44 104 74 82 110 55S176 6 200 44"/>`,
     dlfig: `<path class="t" d="M14 74H206M96 6V104"/><path class="b" d="M14 72C70 68 110 56 160 6"/><path class="m" d="M22 104 176 8"/><path class="t" d="M40 24C60 74 120 60 168 6"/><path class="m pt" d="M96 56h.1"/>`,
