@@ -73,6 +73,10 @@ Aucun serveur, aucun compte, aucune donnée transmise : la progression reste dan
   endomorphisme ; polynômes annulateurs ; inverse et puissances ; Lagrange et Vandermonde ; Cayley-Hamilton ; critère de diagonalisation) et
   quatre réservées à MP et MPI (polynôme minimal ; lemme des noyaux ; nilpotents ; sous-espaces caractéristiques), avec le problème
   « Le réseau parfait » (théorème de Hoffman et Singleton), accessible aux trois filières.
+- Chapitre 22, « Compléments sur les séries » : huit fiches, dont cinq communes à toutes les filières (estimer une somme ou un reste ; règle de
+  d'Alembert ; séries alternées et reste ; produit de Cauchy ; choisir sa méthode), une absente de la filière PT (formule de Stirling) et deux
+  réservées à MP et MPI (sommation des relations de comparaison ; théorème de Cesàro), avec le problème « L'escargot de Théodore », accessible à
+  toutes les filières. Les fichiers portent le suffixe `-series2`.
 - Pour chaque fiche : exercices tirés au hasard (appliquer, chercher), exercices à rédiger avec barème, questions de colle. En plus, un calcul du jour.
 
 Programmes : BO spécial n° 1 du 11 février 2021. Une fiche ou un bloc marqué `mpsi: true` n'apparaît que dans la filière MPSI, MP2I.
@@ -124,6 +128,7 @@ Ajouter un chapitre : ses fichiers `cours-x.js`, `exos-x.js`, `problemes-x.js` (
     node tests/numerique-deux-variables.js 200    même contrôle pour le chapitre 19
     node tests/numerique-reduction.js 200    même contrôle pour le chapitre 20
     node tests/numerique-polynomes-endo.js 200    même contrôle pour le chapitre 21
+    node tests/numerique-series2.js 100    même contrôle pour le chapitre 22
 
 Chaque envoi sur `main` lance ces contrôles puis met le site en ligne (branche `gh-pages`).
 À chaque publication, augmenter le numéro de `CACHE` dans `sw.js`.

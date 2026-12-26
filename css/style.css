@@ -198,6 +198,7 @@ button * { pointer-events: none; }
 
 /* ---------- Figures ---------- */
 .fig { background: var(--papier); color: var(--encre); border: 1px solid var(--trait); border-radius: 4px; padding: 1.1rem clamp(.8rem, 1.6vw, 1.5rem) 1.2rem; }
+.fig-pb { max-width: 40rem; margin: 1.6rem 0; }
 .fig-tete { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1.6rem; font-size: 1.1rem; min-height: 1.9rem; } .fig-tete .n { margin-left: auto; color: var(--algebre); }
 .fig-trace { position: relative; margin-top: .6rem; } .fig-trace svg { display: block; width: 100%; }
 .fig-trace .e { position: absolute; white-space: nowrap; line-height: 1.1; font-size: .95rem; pointer-events: none; }
