@@ -77,6 +77,10 @@ Aucun serveur, aucun compte, aucune donnée transmise : la progression reste dan
   d'Alembert ; séries alternées et reste ; produit de Cauchy ; choisir sa méthode), une absente de la filière PT (formule de Stirling) et deux
   réservées à MP et MPI (sommation des relations de comparaison ; théorème de Cesàro), avec le problème « L'escargot de Théodore », accessible à
   toutes les filières. Les fichiers portent le suffixe `-series2`.
+- Chapitre 23, « Espaces vectoriels normés », absent de la filière PT : dix fiches, dont sept communes à MP, MPI, PC et PSI (normes et boules ;
+  suites ; comparer deux normes ; ouverts et fermés ; adhérence et densité ; continuité ; dimension finie) et trois réservées à MP et MPI
+  (applications linéaires continues ; compacité ; connexité par arcs), avec le problème « Trois maisons, trois rendez-vous », accessible aux
+  trois filières. Les fichiers portent le suffixe `-normes`.
 - Pour chaque fiche : exercices tirés au hasard (appliquer, chercher), exercices à rédiger avec barème, questions de colle. En plus, un calcul du jour.
 
 Programmes : BO spécial n° 1 du 11 février 2021. Une fiche ou un bloc marqué `mpsi: true` n'apparaît que dans la filière MPSI, MP2I.
@@ -129,6 +133,7 @@ Ajouter un chapitre : ses fichiers `cours-x.js`, `exos-x.js`, `problemes-x.js` (
     node tests/numerique-reduction.js 200    même contrôle pour le chapitre 20
     node tests/numerique-polynomes-endo.js 200    même contrôle pour le chapitre 21
     node tests/numerique-series2.js 100    même contrôle pour le chapitre 22
+    node tests/numerique-normes.js 100     même contrôle pour le chapitre 23
 
 Chaque envoi sur `main` lance ces contrôles puis met le site en ligne (branche `gh-pages`).
 À chaque publication, augmenter le numéro de `CACHE` dans `sw.js`.
