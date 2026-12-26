@@ -51,6 +51,9 @@ Aucun serveur, aucun compte, aucune donnée transmise : la progression reste dan
 - Chapitre 16, « Probabilités » : dix fiches (univers et probabilité ; probabilités conditionnelles ; événements indépendants ; variables
   aléatoires et lois usuelles ; couples ; variables indépendantes ; espérance ; variance ; covariance ; inégalités de concentration).
   Univers finis, même contenu pour toutes les filières.
+- Chapitre 17, « Espaces préhilbertiens » : huit fiches (produit scalaire ; norme et Cauchy-Schwarz ; orthogonalité ; Gram-Schmidt ; bases
+  orthonormées ; supplémentaire orthogonal ; projection orthogonale ; distance et meilleure approximation), avec le problème « Compresser une
+  image ». Le produit scalaire tr(AᵀB) est réservé à MPSI et MP2I. Hors programme en première année de PTSI : la page du chapitre le dit.
 - Pour chaque fiche : exercices tirés au hasard (appliquer, chercher), exercices à rédiger avec barème, questions de colle. En plus, un calcul du jour.
 
 Programmes : BO spécial n° 1 du 11 février 2021. Une fiche ou un bloc marqué `mpsi: true` n'apparaît que dans la filière MPSI, MP2I.
@@ -86,6 +89,7 @@ Ajouter un chapitre : ses fichiers `cours-x.js`, `exos-x.js`, `problemes-x.js` (
     node tests/numerique-integration.js 200     même contrôle pour le chapitre 14
     node tests/numerique-denombrement.js 100    même contrôle pour le chapitre 15
     node tests/numerique-probabilites.js 200    même contrôle pour le chapitre 16
+    node tests/numerique-prehilbertiens.js 200    même contrôle pour le chapitre 17
 
 Chaque envoi sur `main` lance ces contrôles puis met le site en ligne (branche `gh-pages`).
 À chaque publication, augmenter le numéro de `CACHE` dans `sw.js`.
