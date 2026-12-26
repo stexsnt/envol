@@ -407,6 +407,7 @@ const nbLettres = (n, x) => (n.k === "v" && n.n === x ? 1 : 0) + (n.a ? nbLettre
 /* Développée et réduite : une somme de monômes, au plus un par puissance de la lettre. */
 function formeDeveloppee(n, x) {
   const s = sansPar(n), termes = s.k === "+" ? s.t : [s];
+  if (termes.length === 1 && !aLettre(s) && enfants(s).length === 0 && !s.a) return "";      // un nombre seul, 0 compris
   const degs = [];
   for (const t of termes) {
     const u = t.k === "-" ? t.a : t;
@@ -419,7 +420,8 @@ function formeDeveloppee(n, x) {
 }
 const cherche = (n, k) => n.k === k || (n.a && cherche(n.a, k)) || (n.b && cherche(n.b, k)) || enfants(n).some(e => cherche(e, k));
 /* Factorisée (au sens du lycée) : un produit dont les facteurs non constants sont du premier degré. */
-function formeFactorisee(n, x) {
+/* irr : facteurs irréductibles sur ℝ, donc de degré 1, ou de degré 2 sans racine réelle. */
+function formeFactorisee(n, x, irr) {
   let s = sansPar(n); if (s.k === "-") s = sansPar(s.a);
   if (s.k === "/" && !aLettre(s.b)) s = sansPar(s.a);
   const facteurs = s.k === "*" ? s.f : s.k === "^" ? [s] : null;
@@ -431,7 +433,8 @@ function formeFactorisee(n, x) {
     const v = evaluer(f, x); total += mult;
     if (pEstConst(v)) continue;
     nonConst += mult;
-    if (pDeg(v) > 1 && !(f.k === "v")) return { raison: "incomplet-degre", facteur: f };
+    const sansRacine = irr && pDeg(v) === 2 && pDegs(v).every(k => k >= 0) && qVal(v[1] || Q(0)) ** 2 < 4 * qVal(v[2]) * qVal(v[0] || Q(0));
+    if (pDeg(v) > 1 && !sansRacine && !(f.k === "v")) return { raison: "incomplet-degre", facteur: f };
     const cs = Object.values(v);
     if (cs.every(qEnt) && cs.length > 1) { const g = cs.reduce((a, c) => pgcd(a, c.n), 0); if (g > 1) return { raison: "incomplet-commun", k: g }; }
     if (f.k === "+" && formeDeveloppee(f, x)) remarque = "Ta factorisation est juste ; pense quand même à réduire l'intérieur des parenthèses.";
@@ -533,6 +536,7 @@ const MSG_FORME = {
 };
 function verifier(att, saisie) {
   try {
+    if (att.lettre === "X" && typeof saisie === "string") saisie = saisie.replace(/\\[a-zA-Z]+|x/g, m => m === "x" ? "X" : m);      // l'indéterminée peut se taper x
     if (att.type === "qcm") { const e = (att.erreurs || []).find(e => e.valeur === saisie); return saisie === att.valeur ? { etat: "juste" } : { etat: "faux", msg: e ? e.msg : "Ce n'est pas la bonne réponse." }; }
     if (att.type === "cases") {            // plusieurs réponses à cocher : « 0;2 »
       const a = String(saisie).split(";").filter(Boolean).map(Number), b = att.valeur.split(";").filter(Boolean).map(Number);
@@ -682,7 +686,7 @@ function verifier(att, saisie) {
     if (pEq(v, bon)) {
       let raison = "", remarque = "";
       if (att.forme === "developpee") raison = formeDeveloppee(arbre, x);
-      else if (att.forme === "factorisee") { const f = formeFactorisee(arbre, x); raison = f.raison; remarque = f.remarque; }
+      else if (att.forme === "factorisee" || att.forme === "irreductibles") { const f = formeFactorisee(arbre, x, att.forme === "irreductibles"); raison = f.raison; remarque = f.remarque; }
       else if (att.forme === "puissance") raison = formePuissance(arbre, att.base, x);
       else if (att.forme === "canonique") raison = nbLettres(arbre, x) === 1 ? "" : "canonique";
       else if (att.forme === "premiers") raison = formePremiers(arbre);

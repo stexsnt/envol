@@ -28,6 +28,10 @@ Aucun serveur, aucun compte, aucune donnée transmise : la progression reste dan
 - Chapitre 9, « Matrices et systèmes », commun à toutes les filières : sept fiches (produit ; transposée, matrices symétriques ; puissances ;
   opérations élémentaires et pivot ; systèmes AX = B ; matrices inversibles ; matrices diagonales et triangulaires), avec le problème
   « La tortue rentre-t-elle chez elle ? ». Une réponse `nuplet` avec `matrice: p` se saisit dans une grille à p colonnes.
+- Chapitre 10, « Polynômes » : neuf fiches, dont six communes à toutes les filières (degré ; division euclidienne ; racines et multiplicité ;
+  dérivation et formule de Taylor ; irréductibles et factorisation ; éléments simples) et trois en MPSI et MP2I (PGCD, Bézout et Gauss ;
+  interpolation de Lagrange ; fractions rationnelles), avec le problème « Des dés différents, les mêmes sommes », accessible à tous.
+  Une réponse `expr` avec `lettre: "X"` accepte aussi `x`, et la forme `irreductibles` admet les facteurs de degré 2 sans racine réelle.
 - Pour chaque fiche : exercices tirés au hasard (appliquer, chercher), exercices à rédiger avec barème, questions de colle. En plus, un calcul du jour.
 
 Programmes : BO spécial n° 1 du 11 février 2021. Une fiche ou un bloc marqué `mpsi: true` n'apparaît que dans la filière MPSI, MP2I.
@@ -56,6 +60,7 @@ Ajouter un chapitre : ses fichiers `cours-x.js`, `exos-x.js`, `problemes-x.js` (
     node tests/numerique-arithmetique.js 200    même contrôle pour le chapitre 7
     node tests/numerique-structures.js 200    même contrôle pour le chapitre 8
     node tests/numerique-matrices.js 200    même contrôle pour le chapitre 9
+    node tests/numerique-polynomes.js 200    même contrôle pour le chapitre 10 (environ une minute)
 
 Chaque envoi sur `main` lance ces contrôles puis met le site en ligne (branche `gh-pages`).
 À chaque publication, augmenter le numéro de `CACHE` dans `sw.js`.

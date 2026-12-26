@@ -90,7 +90,7 @@ if (ML && typeof MathfieldElement !== "undefined") {
       rows: [
         [{ latex: "\\cos", insert: "\\cos(#?)" }, { latex: "\\sin", insert: "\\sin(#?)" }, { latex: "\\tan", insert: "\\tan(#?)" }, { latex: "\\pi", insert: "\\pi" }, { latex: "\\sqrt{\\square}", insert: "\\sqrt{#?}" }, { latex: "\\frac{\\square}{\\square}", insert: "\\frac{#@}{#?}", class: "small" }, { latex: "x^{\\square}", insert: "#@^{#?}", class: "small" }, "[backspace]"],
         [t("x"), t("y"), t("z"), t("t"), t("n"), t("k"), "[(]", "[)]"],
-        [t("a"), t("b"), t("c"), t("s"), t("m"), t("u"), "[+]", "[-]"],
+        [t("X"), t("a"), t("b"), t("c"), t("s"), t("m"), t("u"), "[+]", "[-]"],
         ["[1]", "[2]", "[3]", "[4]", "[5]", "[6]", "[7]", "[8]", "[9]", "[0]"],
         [{ latex: "\\times", insert: "\\times" }, { label: ",", insert: "{,}" }, t(";"), "[left]", "[right]", "[return]", "[hide-keyboard]"]
       ]
