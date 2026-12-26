@@ -280,7 +280,7 @@ const COURS_POLYNOMES_ENDO = [
     { type: "pieges", items: [
       ["Conclure « non » avec une racine double", T`$(X-1)^2$ annule $I_n$, qui est diagonalisable. Un annulateur à racine double ne prouve rien : il en existe peut-être un meilleur.`],
       ["Oublier de regarder le corps", T`$X^2+1$ est scindé à racines simples sur $\mathbb{C}$, pas sur $\mathbb{R}$. $A^2=-I_n$ donne une matrice diagonalisable sur $\mathbb{C}$ seulement.`],
-      ["Exiger des racines simples de χ", T`C'est suffisant, pas nécessaire. Le critère parle d'<strong>un</strong> annulateur, pas du polynôme caractéristique.`]
+      ["Exiger des racines simples du polynôme caractéristique", T`C'est suffisant, pas nécessaire. Le critère parle d'<strong>un</strong> annulateur, pas du polynôme caractéristique.`]
     ] }
   ],
   atoi: T`$u$ et $v$ sont diagonalisables et commutent. Pourquoi $v$ induit-il un endomorphisme diagonalisable sur chaque sous-espace propre de $u$ ? Que peux-tu en déduire pour les matrices de $u$ et de $v$ ?`
@@ -462,7 +462,7 @@ const COURS_POLYNOMES_ENDO = [
       ] },
     { type: "pieges", items: [
       ["Confondre avec le sous-espace propre", T`$E_\lambda$ est le noyau de $u-\lambda\,\mathrm{id}_E$, $F_\lambda$ celui de sa puissance $m$. Ils sont égaux seulement si la dimension propre est maximale.`],
-      ["Oublier que χ doit être scindé", T`Sans cette hypothèse, la somme des sous-espaces caractéristiques n'est pas $E$. Sur $\mathbb{C}$, elle est toujours vérifiée.`],
+      ["Oublier l'hypothèse « scindé »", T`Sans cette hypothèse, la somme des sous-espaces caractéristiques n'est pas $E$. Sur $\mathbb{C}$, elle est toujours vérifiée.`],
       ["Prendre deux vecteurs au hasard", T`Dans $F_\lambda$, une base quelconque ne donne pas une matrice triangulaire. On part d'un vecteur non propre, puis on prend son image par $u-\lambda\,\mathrm{id}_E$.`]
     ] }
   ],
