@@ -39,6 +39,10 @@ Aucun serveur, aucun compte, aucune donnée transmise : la progression reste dan
   sous-espaces ; dimension ; rang et formule de Grassmann ; noyau et image ; théorème du rang ; projecteurs et symétries ; hyperplans, avec les
   sous-espaces affines en MPSI et MP2I), avec le problème « Combien de réactions faut-il mesurer ? ». Les hyperplans ne sont pas au programme de
   PTSI : la fiche le dit. Les matrices d'applications linéaires sont renvoyées au chapitre 13.
+- Chapitre 13, « Matrices et déterminants » : neuf fiches (matrice d'une application linéaire ; noyau, image et rang d'une matrice ;
+  changement de base ; matrices semblables, avec la trace en MPSI et MP2I ; déterminant en taille 2 et 3 ; propriétés ; calcul, avec
+  Vandermonde et la comatrice en MPSI et MP2I ; déterminant d'une famille, d'un endomorphisme ; groupe symétrique et signature, en MPSI et
+  MP2I seulement), avec le problème « Compter les arbres d'un verger ».
 - Pour chaque fiche : exercices tirés au hasard (appliquer, chercher), exercices à rédiger avec barème, questions de colle. En plus, un calcul du jour.
 
 Programmes : BO spécial n° 1 du 11 février 2021. Une fiche ou un bloc marqué `mpsi: true` n'apparaît que dans la filière MPSI, MP2I.
@@ -70,6 +74,7 @@ Ajouter un chapitre : ses fichiers `cours-x.js`, `exos-x.js`, `problemes-x.js` (
     node tests/numerique-polynomes.js 200    même contrôle pour le chapitre 10 (environ une minute)
     node tests/numerique-asymptotique.js 200    même contrôle pour le chapitre 11
     node tests/numerique-espaces.js 200    même contrôle pour le chapitre 12
+    node tests/numerique-determinants.js 200    même contrôle pour le chapitre 13
 
 Chaque envoi sur `main` lance ces contrôles puis met le site en ligne (branche `gh-pages`).
 À chaque publication, augmenter le numéro de `CACHE` dans `sw.js`.
