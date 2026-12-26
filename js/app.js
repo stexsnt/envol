@@ -11,11 +11,15 @@ const graine = () => (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
 const pluriel = (n, m, p) => `${n} ${n > 1 ? p || m + "s" : m}`;
 
 /* ---------- État ---------- */
-const etatVide = () => ({ v: 1, filiere: "pcsi", theme: "auto", f: {}, calcul: {}, colles: [], pb: {}, ete: null });
+const etatVide = () => ({ v: 1, annee: null, filiere: "pcsi", fil2: null, theme: "auto", f: {}, calcul: {}, colles: [], pb: {}, ete: null });
 function charger() { try { return Object.assign(etatVide(), JSON.parse(localStorage.getItem(CLE) || "{}")); } catch (e) { return etatVide(); } }
 let S = charger();
 function sauver() { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) { /* stockage indisponible : la progression reste en mémoire */ } majPastille(); }
-const mpsi = () => S.filiere === "mpsi", visible = x => !x.mpsi || mpsi();
+/* Première année : deux filières, `mpsi: true` réserve un contenu à MPSI et MP2I. Deuxième année : quatre filières, `fil: ["mp", "pc"]` réserve un contenu. */
+const mpsi = () => S.filiere === "mpsi", FIL2 = { mp: "MP, MPI", pc: "PC", psi: "PSI", pt: "PT" }, fil2 = () => S.fil2 || (mpsi() ? "mp" : "pc");
+const visible = x => (!x.mpsi || mpsi()) && (!x.fil || x.fil.includes(fil2()));
+/* Année affichée : celle du chapitre ouvert, sinon celle que l'élève a choisie. */
+let anPage = null; const an = () => anPage || S.annee || 1;
 
 /* ---------- Contenu ---------- */
 /* Chapitres ouverts. Pour en ajouter un : ses trois fichiers (cours, exos, problemes), puis une ligne ici. */
@@ -39,7 +43,8 @@ const OUVERTS = {
   probabilites: { fiches: COURS_PROBABILITES, exos: EXOS_PROBABILITES, problemes: PROBLEMES_PROBABILITES, dit: "Tu connais déjà les arbres, la loi binomiale et l'espérance. Ici, tout se démontre, à partir d'un univers fini. Le contenu est le même pour toutes les filières. Une réponse peut rester sous la forme d'une fraction, d'un produit ou d'une puissance." },
   prehilbertiens: { fiches: COURS_PREHILBERTIENS, exos: EXOS_PREHILBERTIENS, problemes: PROBLEMES_PREHILBERTIENS, dit: "Un produit scalaire, et toute la géométrie du lycée revient : longueurs, angles droits, projections. Mais les vecteurs peuvent être des fonctions ou des polynômes. Lis les fiches dans l'ordre. En PTSI, ce chapitre ne figure pas au programme de première année, qui se limite à la géométrie du plan et de l'espace : garde-le pour préparer la seconde." },
   series: { fiches: COURS_SERIES, exos: EXOS_SERIES, problemes: PROBLEMES_SERIES, dit: "Additionner une infinité de nombres : quand cela a-t-il un sens, et comment le savoir sans calculer la somme ? Lis les fiches dans l'ordre, après celles des chapitres 11 et 14. Les trois dernières, séries alternées et familles sommables, sont au programme de MPSI et de MP2I ; les sept autres sont communes à toutes les filières." },
-  "deux-variables": { fiches: COURS_DEUX_VARIABLES, exos: EXOS_DEUX_VARIABLES, problemes: PROBLEMES_DEUX_VARIABLES, dit: "Des surfaces, des cartes, des pentes : le calcul différentiel sort de la droite et s'installe dans le plan. Lis les fiches dans l'ordre. Le contenu est le même pour toutes les filières. Le point de vue est concret : la seule démonstration difficile, celle du développement limité, est admise par le programme. C'est le dernier chapitre de première année." }
+  "deux-variables": { fiches: COURS_DEUX_VARIABLES, exos: EXOS_DEUX_VARIABLES, problemes: PROBLEMES_DEUX_VARIABLES, dit: "Des surfaces, des cartes, des pentes : le calcul différentiel sort de la droite et s'installe dans le plan. Lis les fiches dans l'ordre. Le contenu est le même pour toutes les filières. Le point de vue est concret : la seule démonstration difficile, celle du développement limité, est admise par le programme. C'est le dernier chapitre de première année." },
+  reduction: { fiches: COURS_REDUCTION, exos: EXOS_REDUCTION, problemes: PROBLEMES_REDUCTION, dit: "Certaines directions ne tournent pas : l'endomorphisme les étire, rien de plus. Les trouver, c'est remplacer un calcul de matrices par un calcul de nombres. Lis les fiches dans l'ordre. Les fiches et la plupart des exercices sont communs aux quatre filières. Les polynômes d'endomorphismes, avec le théorème de Cayley-Hamilton, viennent au chapitre 21." }
 };
 const EXOS = Object.assign({}, ...Object.values(OUVERTS).map(o => o.exos));
 /* Chapitres dans l'ordre du programme ; x et y : position sur la carte (1440 × 720). */
@@ -63,12 +68,27 @@ const CHAPITRES = [
   { id: "probabilites", nom: "Probabilités", dom: "proba", s: 2, x: 1150, y: 560 },
   { id: "prehilbertiens", nom: "Espaces préhilbertiens", dom: "lineaire", s: 2, x: 1130, y: 415 },
   { id: "series", nom: "Séries", dom: "analyse", s: 2, x: 1160, y: 225 },
-  { id: "deux-variables", nom: "Fonctions de deux variables", dom: "analyse", s: 2, x: 1300, y: 145 }
+  { id: "deux-variables", nom: "Fonctions de deux variables", dom: "analyse", s: 2, x: 1300, y: 145 },
+  /* Deuxième année. Sans ligne dans OUVERTS, un chapitre apparaît sur la carte comme « en préparation ». */
+  { id: "reduction", nom: "Valeurs propres, diagonalisation", dom: "lineaire", an: 2, x: 560, y: 612 },
+  { id: "polynomes-endo", nom: "Polynômes d'endomorphismes", dom: "lineaire", an: 2, x: 760, y: 545, fil: ["mp", "pc", "psi"] },
+  { id: "series2", nom: "Compléments sur les séries", dom: "analyse", an: 2, x: 330, y: 560 },
+  { id: "normes", nom: "Espaces vectoriels normés", dom: "analyse", an: 2, x: 480, y: 498, fil: ["mp", "pc", "psi"] },
+  { id: "integrales2", nom: "Intégrales généralisées", dom: "analyse", an: 2, x: 635, y: 440 },
+  { id: "discretes", nom: "Variables aléatoires discrètes", dom: "proba", an: 2, x: 930, y: 632 },
+  { id: "suites-fonctions", nom: "Suites et séries de fonctions", dom: "analyse", an: 2, x: 780, y: 372, fil: ["mp", "pc", "psi"] },
+  { id: "series-entieres", nom: "Séries entières", dom: "analyse", an: 2, x: 905, y: 318 },
+  { id: "euclidiens", nom: "Endomorphismes euclidiens", dom: "lineaire", an: 2, x: 985, y: 455 },
+  { id: "parametre", nom: "Intégrales à paramètre", dom: "analyse", an: 2, x: 1035, y: 250 },
+  { id: "esperance2", nom: "Espérance, fonctions génératrices", dom: "proba", an: 2, x: 1170, y: 535 },
+  { id: "groupes", nom: "Groupes, anneaux, arithmétique", dom: "algebre", an: 2, x: 560, y: 345, fil: ["mp"] },
+  { id: "equations2", nom: "Équations différentielles", dom: "analyse", an: 2, x: 1165, y: 185, fil: ["mp", "psi", "pt"] },
+  { id: "differentiel", nom: "Calcul différentiel, optimisation", dom: "analyse", an: 2, x: 1305, y: 120 }
 ];
 /* Le chapitre 0 est la passerelle entre la terminale et la prépa. */
-CHAPITRES.forEach((c, i) => { c.num = i; Object.assign(c, OUVERTS[c.id]); if (c.fiches) c.fiches.forEach(f => { f.chap = c; }); });
-const tousOuverts = () => CHAPITRES.filter(c => c.fiches), ouverts = () => tousOuverts().filter(visible), fichesDe = c => c.fiches.filter(visible);
-const FICHES = () => ouverts().flatMap(fichesDe), fiche = id => tousOuverts().flatMap(c => c.fiches).find(f => f.id === id);
+CHAPITRES.forEach((c, i) => { c.num = i; c.an = c.an || 1; Object.assign(c, OUVERTS[c.id]); if (c.fiches) c.fiches.forEach(f => { f.chap = c; }); });
+const tousOuverts = () => CHAPITRES.filter(c => c.fiches), visibles = a => tousOuverts().filter(c => c.an === a && visible(c)), ouverts = () => visibles(an()), fichesDe = c => c.fiches.filter(visible);
+const FICHES = () => ouverts().flatMap(fichesDe), FICHES_TOUTES = () => [1, 2].flatMap(visibles).flatMap(fichesDe), fiche = id => tousOuverts().flatMap(c => c.fiches).find(f => f.id === id);
 const titreChap = c => c.num ? `Chapitre ${c.num}. ${c.nom}` : c.nom, nomCourt = c => c.num ? `${c.num}. ${c.nom}` : c.nom;
 const NOM_DOM = { analyse: "Analyse", algebre: "Algèbre", lineaire: "Algèbre linéaire", proba: "Probabilités" };
 
@@ -79,7 +99,7 @@ const niveauF = id => (S.f[id] && S.f[id].b) || 0;
 function statut(id) { const s = S.f[id]; return !s ? "alire" : s.b >= 5 ? "consolidee" : s.b >= 3 ? "acquise" : s.lue || s.n ? "encours" : "alire"; }
 const NOM_STATUT = { alire: "À lire", encours: "En cours", acquise: "Acquise", consolidee: "Consolidée" };
 const aReviser = id => { const s = S.f[id]; return !!(s && s.b >= 3 && s.next && s.next <= aujourdhui()); };
-const dues = () => FICHES().map(f => f.id).filter(aReviser);
+const dues = () => FICHES_TOUTES().map(f => f.id).filter(aReviser);
 function noter(id, qualite) {
   const s = suivi(id), b = s.b || 0; s.n = (s.n || 0) + 1; if (qualite !== "echec") s.ok = (s.ok || 0) + 1;
   if (qualite === "franc") {
@@ -101,22 +121,39 @@ function chemin(pts) {
   for (let i = 0; i < pts.length - 1; i++) { const a = pts[i - 1] || pts[i], b = pts[i], c = pts[i + 1], e = pts[i + 2] || c; d += `C${(b[0] + (c[0] - a[0]) / 6).toFixed(0)} ${(b[1] + (c[1] - a[1]) / 6).toFixed(0)} ${(c[0] - (e[0] - b[0]) / 6).toFixed(0)} ${(c[1] - (e[1] - b[1]) / 6).toFixed(0)} ${c[0]} ${c[1]}`; }
   return d;
 }
+const RELIEF = `<path class="r1" d="M0 640C180 560 260 520 420 420C560 330 640 240 800 180C980 110 1090 20 1160 0C1240 -35 1330 -180 1380 -460H1440V720H0Z"/><path class="r2" d="M170 720C330 650 420 600 560 500C700 400 790 330 930 270C1090 200 1180 90 1260 0C1320 -60 1380 -200 1410 -460H1440V720Z"/><path class="r3" d="M520 720C660 660 760 590 880 500C1010 400 1110 340 1230 260C1330 190 1390 110 1440 40V720Z"/><path class="r4" d="M900 720C1010 650 1090 580 1190 490C1290 400 1370 330 1440 250V720Z"/>
+    <g class="courbes"><path d="M60 660C220 585 330 540 480 440C620 345 700 270 850 215C1010 155 1120 50 1200 0"/><path d="M290 720C440 640 540 580 660 490C800 385 880 340 1020 270C1160 195 1270 95 1340 0"/><path d="M400 720C560 645 650 585 770 495C900 395 1000 345 1130 265C1260 180 1350 80 1410 0"/><path d="M660 720C790 650 880 585 990 495C1110 395 1210 330 1320 250C1380 205 1420 165 1440 140"/><path d="M780 720C900 650 980 585 1090 495C1200 400 1290 335 1440 190"/><path d="M1040 720C1140 650 1230 570 1310 490C1360 440 1400 400 1440 370"/></g>`;
+const FLECHE = { monte: "M4 20 20 4M9 4H20V15", descend: "M20 4 4 20M4 9V20H15" };
+const passage = (n, cl = "") => `<a class="passage ${n === 2 ? "vers-2" : "vers-1"} ${cl}" href="#/annee/${n}">${n === 1 ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${FLECHE.descend}"/></svg>` : ""}${n === 2 ? "Passer en 2e année" : "Revenir en 1re année"}${n === 2 ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${FLECHE.monte}"/></svg>` : ""}</a>`;
+const LEGENDE = { 1: "Triangle doré : à découvrir ou en cours. Plein : acquis.", 2: "Triangle doré : à découvrir ou en cours. Plein : acquis. Blanc : chapitre en préparation." };
+/* Une ligne par domaine. En deuxième année, les lignes arrivent du bord : elles prolongent celles de la première. */
 function carte() {
-  const l = CHAPITRES.filter(visible), pts = d => l.filter(c => c.dom === d).map(c => [c.x, c.y]).sort((a, b) => a[0] - b[0]), R = [175, 552], K = [310, 652];
-  const traces = [["base", [[95, 662], R, K]], ["analyse", [K, ...pts("analyse")]], ["algebre", [R, ...pts("algebre")]], ["lineaire", [K, [430, 684], ...pts("lineaire")]], ["proba", [[800, 678], ...pts("proba")]]];
+  const n = an(), l = CHAPITRES.filter(c => c.an === n && visible(c)), pts = d => l.filter(c => c.dom === d).map(c => [c.x, c.y]).sort((a, b) => a[0] - b[0]), R = [175, 552], K = [310, 652];
+  const traces = n === 2 ? [["analyse", [[-30, 672], ...pts("analyse")]], ["algebre", [[-30, 560], ...pts("algebre")]], ["lineaire", [[210, 740], ...pts("lineaire")]], ["proba", [[640, 740], ...pts("proba")]]].filter(t => t[1].length > 1)
+    : [["base", [[95, 662], R, K]], ["analyse", [K, ...pts("analyse")]], ["algebre", [R, ...pts("algebre")]], ["lineaire", [K, [430, 684], ...pts("lineaire")]], ["proba", [[800, 678], ...pts("proba")]]];
+  const doms = Object.entries(NOM_DOM).filter(([d]) => l.some(c => c.dom === d)), ligneS = c => { const e = etatChap(c); return `<li class="d-${c.dom} ${e}">${triangle}${c.fiches ? `<a href="#/fiches/${c.id}">${c.nom}</a>` : `<span>${c.nom}</span>`}</li>`; };
+  const parties = n === 2 ? [["Deuxième année", l]] : ["Avant la rentrée", "Premier semestre", "Second semestre"].map((t, s) => [t, l.filter(c => c.s === s)]);
   return `<div class="massif"><svg viewBox="0 0 1440 720" preserveAspectRatio="none" aria-hidden="true">
-    <path class="r1" d="M0 640C180 560 260 520 420 420C560 330 640 240 800 180C980 110 1090 20 1160 0C1240 -35 1330 -180 1380 -460H1440V720H0Z"/><path class="r2" d="M170 720C330 650 420 600 560 500C700 400 790 330 930 270C1090 200 1180 90 1260 0C1320 -60 1380 -200 1410 -460H1440V720Z"/><path class="r3" d="M520 720C660 660 760 590 880 500C1010 400 1110 340 1230 260C1330 190 1390 110 1440 40V720Z"/><path class="r4" d="M900 720C1010 650 1090 580 1190 490C1290 400 1370 330 1440 250V720Z"/>
-    <g class="courbes"><path d="M60 660C220 585 330 540 480 440C620 345 700 270 850 215C1010 155 1120 50 1200 0"/><path d="M290 720C440 640 540 580 660 490C800 385 880 340 1020 270C1160 195 1270 95 1340 0"/><path d="M400 720C560 645 650 585 770 495C900 395 1000 345 1130 265C1260 180 1350 80 1410 0"/><path d="M660 720C790 650 880 585 990 495C1110 395 1210 330 1320 250C1380 205 1420 165 1440 140"/><path d="M780 720C900 650 980 585 1090 495C1200 400 1290 335 1440 190"/><path d="M1040 720C1140 650 1230 570 1310 490C1360 440 1400 400 1440 370"/></g>
+    ${RELIEF}
     ${traces.map(([d, p]) => `<path class="chemin d-${d}" d="${chemin(p)}"/>`).join("")}</svg>
     ${l.map(c => { const e = etatChap(c), st = `class="sommet ${e} d-${c.dom}" style="left:${c.x / 14.4}%;top:${c.y / 7.2}%"`; return c.fiches ? `<a ${st} href="#/fiches/${c.id}">${triangle}<span>${c.nom}</span></a>` : `<div ${st}>${triangle}<span>${c.nom}</span></div>`; }).join("")}
-    <p class="repere-carte" style="right:2%;top:6%">Vers la deuxième année</p></div>
-  <div class="legende">${Object.entries(NOM_DOM).map(([d, n]) => `<span class="d-${d}"><i></i>${n}</span>`).join("")}<p>Triangle doré : à découvrir ou en cours. Plein : acquis.</p></div>
-  <div class="sentier">${[0, 1, 2].map(s => `<h2>${["Avant la rentrée", "Premier semestre", "Second semestre"][s]}</h2><ol>${l.filter(c => c.s === s).map(c => { const e = etatChap(c); return `<li class="d-${c.dom} ${e}">${triangle}${c.fiches ? `<a href="#/fiches/${c.id}">${c.nom}</a>` : `<span>${c.nom}</span>`}</li>`; }).join("")}</ol>`).join("")}<p class="doux">Triangle doré : à découvrir ou en cours. Plein : acquis.</p></div>`;
+    ${n === 2 ? `${passage(1)}<p class="repere-carte" style="right:2%;top:4%">Les concours</p>` : ""}</div>
+  <div class="legende">${doms.map(([d, t]) => `<span class="d-${d}"><i></i>${t}</span>`).join("")}<p>${LEGENDE[n]}</p></div>
+  <div class="sentier">${n === 2 ? passage(1) : ""}${parties.map(([t, x]) => `<h2>${t}</h2><ol>${x.map(ligneS).join("")}</ol>`).join("")}<p class="doux">${LEGENDE[n]}</p>${n === 2 ? "" : passage(2)}</div>`;
 }
 /* Petits dessins des cartes de fiches. */
 const VIGNETTES = (() => {
   const p = (n, f) => Array.from({ length: n }, (_, k) => f(k + 1)).join("");
   return {
+    sommesfig: `<path class="t" d="M30 84H190M70 104V8M34 104 126 12"/><path class="b" d="M70 84H122"/><path class="m" d="M122 84 160 46"/><path class="b" d="M160 46V20"/><path class="m pt" d="M160 20h.1"/>`,
+    blocsfig: `<path class="t" d="M66 12H154V98H66ZM88 12V98M132 12V98M66 33H154M66 77H154"/><path class="b" d="M66 12H110V55H66Z"/><path class="m" d="M110 55H154V98H110Z"/>`,
+    anglesfig: `<path class="t" d="M14 55H206M20 6V104"/><path class="b" d="M20 30C50 8 62 34 76 55S110 104 136 88 156 62 164 55 190 26 200 30"/><path class="m pt" d="M76 55h.1M164 55h.1"/>`,
+    polycarfig: `<path class="t" d="M20 70H200M60 6V104"/><path class="b" d="M74 6C92 118 150 118 168 6"/><path class="m pt" d="M87 70h.1M155 70h.1"/>`,
+    multfig: `<path class="t" d="M38 26H94V82H38ZM126 26H182V82H126Z"/><path class="b" d="M38 26H94V82H38ZM126 26H182V82H126Z"/><path class="m" d="M126 82 182 26"/>`,
+    direcfig: `<path class="t" d="M20 55H200M110 4V106"/><ellipse class="t" cx="110" cy="55" rx="62" ry="24" transform="rotate(-32 110 55)"/><path class="b" d="M44 96 176 14"/><path class="m" d="M78 6 142 104"/>`,
+    itererfig: `<path class="t" d="M24 92 196 20"/><path class="b" d="M66 10 84 38 108 44 138 38 180 24"/><path class="b pt" d="M66 10h.1M84 38h.1M108 44h.1M138 38h.1"/><path class="m pt" d="M180 24h.1"/>`,
+    evolfig: `<path class="t" d="M26 98H204M26 6V98M26 62H204"/><path class="b" d="M30 12C56 48 90 60 200 61"/><path class="m" d="M30 94C52 70 90 63 200 62"/>`,
+    spectrefig: `<path class="t" d="M20 55H200M60 4V106M130 4V106"/><path class="b" d="M92 55H168"/><path class="m pt" d="M130 20h.1M130 90h.1"/><path class="b pt" d="M92 55h.1M168 55h.1"/>`,
     racinefig: `<path class="t" d="M30 98H190"/><path class="b" d="M44 98H164V18"/><path class="m" d="M44 98 164 18"/><path class="b pt" d="M44 98h.1M164 98h.1M164 18h.1"/>`,
     identitefig: `<path class="t" d="M66 11H154V99H66Z"/><path class="b" d="M66 11H122V67H66Z"/><path class="m" d="M122 67H154V99H122Z"/>`,
     fantomefig: `<path class="t" d="M14 66H206M96 6V104"/><path class="b" d="M44 66C46 40 90 22 200 14"/><path class="t" d="M44 66C46 88 80 98 130 104"/><path class="m" d="M36 104 134 6"/><path class="m pt" d="M116 24h.1M46 94h.1"/>`,
@@ -297,26 +334,32 @@ function etapeSuivante() {
 
 /* ---------- Pages ---------- */
 const V = {};
+const TEXTES = {
+  1: { h1: "Après le tremplin, l'envol", p: "Les maths de première année de prépa : une fiche par notion, des exercices qui répondent à tes erreurs, et une carte pour voir ce qui mène à quoi.",
+    rappel: () => `<h2>Un point de terminale qui résiste ? Retour au tremplin</h2><div><p>Chaque fiche indique ce qu'il faut savoir avant de commencer, avec un lien vers la capacité correspondante de Tremplin : une fiche méthode, un exercice guidé, puis tu reviens ici. La passerelle de l'été reprend l'essentiel de la terminale en neuf fiches.</p><div class="actions"><a class="btn contour" href="#/ete">La passerelle de l'été</a><a class="btn contour" href="${TREMPLIN}recurrence">Revoir la récurrence</a><a class="btn contour" href="${TREMPLIN}limites-suites">Revoir les limites de suites</a></div></div>` },
+  2: { h1: "Prends de l'altitude", p: "Les maths de deuxième année, jusqu'aux concours. Chaque ligne prolonge celle de première année, un peu plus haut.",
+    rappel: () => `<h2>Un point de première année qui résiste ? Redescends d'un étage</h2><div><p>Chaque fiche indique ce qu'il faut savoir avant de commencer, avec un lien vers la fiche de première année. Le carnet est commun aux deux années : les fiches déjà acquises continuent de revenir en révision.</p><div class="actions"><a class="btn contour" href="#/annee/1">La carte de première année</a><a class="btn contour" href="#/fiches/determinants">Matrices et déterminants</a><a class="btn contour" href="#/fiches/espaces">Espaces vectoriels</a></div></div>` }
+};
 V.accueil = z => {
-  const e = etapeSuivante(), f = ficheEnCours(), c = f ? f.chap : ouverts()[1], neuf = !Object.keys(S.f).length;
-  z.innerHTML = `<section class="releve"><div class="releve-texte"><h1>Après le tremplin, l'envol</h1>
-    <p>Les maths de première année de prépa : une fiche par notion, des exercices qui répondent à tes erreurs, et une carte pour voir ce qui mène à quoi.</p>
-    <div class="actions">${neuf ? `<a class="btn" href="#/fiches/raisonnement">Je suis en prépa</a><a class="btn secondaire" href="#/ete">J'y entre en septembre</a>` : `<a class="btn" href="${e.lien}">${e.txt}</a>`}</div></div>${carte()}</section>
+  const n = an(), t = TEXTES[n], e = etapeSuivante(), f = ficheEnCours(), c = f ? f.chap : ouverts().find(x => x.num), neuf = n === 1 && !Object.keys(S.f).length;
+  z.innerHTML = `<section class="releve"><div class="releve-texte"><h1>${t.h1}</h1>
+    <p>${t.p}</p>
+    <div class="actions">${neuf ? `<a class="btn" href="#/fiches/raisonnement">Je suis en prépa</a><a class="btn secondaire" href="#/ete">J'y entre en septembre</a>` : `<a class="btn" href="${e.lien}">${e.txt}</a>`}</div></div>${n === 1 ? passage(2) : ""}${carte()}</section>
   <section class="bande"><div class="tete-bande"><h2>Une fiche, une notion, une page</h2><p>Chaque fiche donne les définitions, les théorèmes, les démonstrations à connaître, une méthode et les pièges. Elle s'imprime sur une feuille A4, recto verso.</p></div>${listeFiches(c)}<div class="actions"><a class="btn secondaire" href="#/fiches">Tous les chapitres</a></div></section>
   <section class="bande nuit"><h2>Quatre façons de s'entraîner</h2>${voies()}</section>
-  <section class="bande rose"><div class="duo"><h2>Un point de terminale qui résiste ? Retour au tremplin</h2><div><p>Chaque fiche indique ce qu'il faut savoir avant de commencer, avec un lien vers la capacité correspondante de Tremplin : une fiche méthode, un exercice guidé, puis tu reviens ici. La passerelle de l'été reprend l'essentiel de la terminale en neuf fiches.</p><div class="actions"><a class="btn contour" href="#/ete">La passerelle de l'été</a><a class="btn contour" href="${TREMPLIN}recurrence">Revoir la récurrence</a><a class="btn contour" href="${TREMPLIN}limites-suites">Revoir les limites de suites</a></div></div></div></section>`;
+  <section class="bande rose"><div class="duo">${t.rappel()}</div></section>`;
 };
 const voies = (h = "h3") => `<div class="voies">
   <div class="voie"><${h}>Calcul du jour</${h}><p>Six calculs sans calculatrice, corrigés aussitôt. Les mêmes pour tout le monde ce jour-là.</p><p class="ex-voie">${formule(T`\sum_{k=1}^{n}k(k+1)=\ ?`)}</p><a class="btn or" href="#/calcul">Calculer</a></div>
-  <div class="voie"><${h}>Exercices</${h}><p>Trois niveaux : appliquer, chercher, rédiger. Un message pour chaque erreur classique.</p><p class="ex-voie">${formule(T`u_{n+1}=\sqrt{2+u_n}`)}</p><a class="btn or" href="#/entrainement">Choisir une fiche</a></div>
-  <div class="voie"><${h}>Colle blanche</${h}><p>Une question de cours tirée au sort, puis un exercice, chronomètre en main.</p><p class="ex-voie">Énoncer et démontrer le théorème des suites adjacentes.</p><a class="btn or" href="#/colle">Passer une colle</a></div>
-  <div class="voie"><${h}>Problème</${h}><p>Un problème original, dans l'esprit des écrits, avec un barème pour s'évaluer.</p><p class="ex-voie">Deux ensembles infinis ont-ils toujours la même taille ?</p><a class="btn or" href="#/probleme">Choisir un problème</a></div></div>`;
+  <div class="voie"><${h}>Exercices</${h}><p>Trois niveaux : appliquer, chercher, rédiger. Un message pour chaque erreur classique.</p><p class="ex-voie">${formule(an() === 2 ? T`\chi_A(X)=\det(XI_n-A)` : T`u_{n+1}=\sqrt{2+u_n}`)}</p><a class="btn or" href="#/entrainement">Choisir une fiche</a></div>
+  <div class="voie"><${h}>Colle blanche</${h}><p>Une question de cours tirée au sort, puis un exercice, chronomètre en main.</p><p class="ex-voie">${an() === 2 ? "Des vecteurs propres associés à des valeurs propres distinctes forment une famille libre." : "Énoncer et démontrer le théorème des suites adjacentes."}</p><a class="btn or" href="#/colle">Passer une colle</a></div>
+  <div class="voie"><${h}>Problème</${h}><p>Un problème original, dans l'esprit des écrits, avec un barème pour s'évaluer.</p><p class="ex-voie">${rendre(an() === 2 ? ouverts()[0].problemes[0].titre : "Deux ensembles infinis ont-ils toujours la même taille ?")}</p><a class="btn or" href="#/probleme">Choisir un problème</a></div></div>`;
 const pbDe = c => c.problemes.map(p => `<a class="btn secondaire" href="#/probleme/${p.id}">Le problème du chapitre</a>`).join("");
 V.fiches = (z, id) => {
   if (id === "ete") return V.ete(z);
-  const c = ouverts().find(x => x.id === id), v = CHAPITRES.filter(visible).filter(x => !x.fiches);
+  const c = ouverts().find(x => x.id === id), v = CHAPITRES.filter(x => x.an === an() && visible(x) && !x.fiches), deux = an() === 2;
   if (c) { z.innerHTML = `<div class="page large"><p class="fil"><a href="#/fiches">Tous les chapitres</a></p><h1>${c.nom}</h1><p class="chapo">${c.dit}</p>${listeFiches(c)}<div class="actions">${pbDe(c)}<a class="btn secondaire" href="#/colle/${c.id}">Passer une colle blanche</a></div></div>`; return; }
-  z.innerHTML = `<div class="page large"><h1>Fiches de cours</h1><p class="chapo">Tous les chapitres de première année sont là. Dans un chapitre, lis les fiches dans l'ordre : chacune s'appuie sur les précédentes.</p>${ouverts().map(listeFiches).join("")}${v.length ? `<h2 class="titre-chap">En préparation</h2><p class="doux" style="max-width:60em;margin-top:.8rem">${v.map(x => x.nom).join(" · ")}</p>` : ""}</div>`;
+  z.innerHTML = `<div class="page large"><h1>Fiches de cours</h1><p class="chapo">${deux ? "La deuxième année s'écrit chapitre après chapitre." : "Tous les chapitres de première année sont là."} Dans un chapitre, lis les fiches dans l'ordre : chacune s'appuie sur les précédentes.</p>${ouverts().map(listeFiches).join("")}${v.length ? `<h2 class="titre-chap">En préparation</h2><p class="doux" style="max-width:60em;margin-top:.8rem">${v.map(x => x.nom).join(" · ")}</p>` : ""}<div class="actions">${passage(deux ? 1 : 2)}</div></div>`;
 };
 
 /* ---------- Passerelle de l'été ---------- */
@@ -345,7 +388,7 @@ V.point = z => {
 };
 
 /* ---------- Une fiche ---------- */
-const etiqMpsi = b => b.mpsi ? `<span class="etiq-mpsi">MPSI, MP2I</span>` : "";
+const etiqMpsi = b => b.mpsi || b.fil ? `<span class="etiq-mpsi">${b.mpsi ? "MPSI, MP2I" : b.fil.map(k => FIL2[k]).join(", ")}</span>` : "";
 const demoPapier = b => `<ol class="demo-papier">${b.demo.map(d => `<li>${rendre(d[2] || d[1])}</li>`).join("")}</ol>`;
 function blocHtml(b, i) {
   const t = x => rendre(x), role = (nom, tag = "h2") => `<${tag} class="role">${t(nom)}${tag === "h2" ? etiqMpsi(b) : ""}</${tag}>`;
@@ -371,9 +414,9 @@ V.fiche = (z, id) => {
   const f = fiche(id); if (!f) return V.fiches(z);
   const c = f.chap, V0 = fichesDe(c), voisines = V0.includes(f) ? V0 : c.fiches, i = voisines.indexOf(f), bl = f.blocs.filter(visible), nomBloc = b => b.type === "pieges" ? "Pièges" : b.type === "methode" ? "Méthode" : b.titre;
   const s = suivi(id); if (!s.lue) { s.lue = aujourdhui(); sauver(); }
-  z.innerHTML = `<article class="fiche-c"><header class="f-tete"><p class="papier">Envol, fiche ${f.num}${!c.num ? ", passerelle de l'été" : mpsi() ? ", MPSI et MP2I" : ", PCSI et PTSI"}. stexsnt.github.io/envol</p><p class="fil"><a href="#/fiches/${c.id}">${c.num ? `Chapitre ${c.num} : ${c.nom.toLowerCase()}` : c.nom}</a><span style="align-self:center">Fiche ${f.num}, environ ${f.duree} min</span></p>
-    <h1>${rendre(f.titre)}</h1>${f.mpsi ? `<p style="margin:.9rem 0 0"><span class="etiq-mpsi" style="margin:0">MPSI, MP2I</span></p>` : ""}<p class="accroche">${rendre(f.accroche)}</p>
-    <p class="avant">À savoir avant, sur Tremplin : ${f.avant.map(([n, c]) => `<a href="${TREMPLIN}${c}">${rendre(n)}</a>`).join(", ")}.</p>
+  z.innerHTML = `<article class="fiche-c"><header class="f-tete"><p class="papier">Envol, fiche ${f.num}${!c.num ? ", passerelle de l'été" : c.an === 2 ? `, ${FIL2[fil2()].replace(", ", " et ")}` : mpsi() ? ", MPSI et MP2I" : ", PCSI et PTSI"}. stexsnt.github.io/envol</p><p class="fil"><a href="#/fiches/${c.id}">${c.num ? `Chapitre ${c.num} : ${c.nom.toLowerCase()}` : c.nom}</a><span style="align-self:center">Fiche ${f.num}, environ ${f.duree} min</span></p>
+    <h1>${rendre(f.titre)}</h1>${f.mpsi || f.fil ? `<p class="etiq-l">${etiqMpsi(f)}</p>` : ""}<p class="accroche">${rendre(f.accroche)}</p>
+    <p class="avant">À savoir avant, ${c.an === 2 ? "en première année" : "sur Tremplin"} : ${f.avant.map(([n, x]) => `<a href="${c.an === 2 ? "#/fiche/" : TREMPLIN}${x}">${rendre(n)}</a>`).join(", ")}.</p>
     <div class="actions"><a class="btn" href="#/exercices/${id}">Exercices</a><button type="button" class="btn secondaire" id="imprimer">Version A4</button></div></header>
     <nav class="sommaire" aria-label="Dans cette fiche">${bl.map((b, k) => `<button type="button" data-b="${k}">${rendre(nomBloc(b))}</button>`).join("")}</nav>
     <div class="f-corps">${bl.map(blocHtml).join("")}
@@ -446,7 +489,7 @@ function suivreBareme(h, sur) { const f = () => $$(".bareme input:checked", h).r
 /* ---------- Révisions ---------- */
 V.revision = z => {
   const l = dues();
-  if (!l.length) { const p = FICHES().map(f => S.f[f.id] && S.f[f.id].next).filter(Boolean).sort()[0]; z.innerHTML = `<div class="page"><h1>Révisions</h1><p class="chapo">Rien à réviser aujourd'hui.${p ? ` Prochaine révision le ${dateFr(p)}.` : " Les révisions commencent quand une fiche est acquise : trois exercices réussis du premier coup."}</p><div class="actions"><a class="btn" href="#/calcul">Calcul du jour</a></div></div>`; return; }
+  if (!l.length) { const p = FICHES_TOUTES().map(f => S.f[f.id] && S.f[f.id].next).filter(Boolean).sort()[0]; z.innerHTML = `<div class="page"><h1>Révisions</h1><p class="chapo">Rien à réviser aujourd'hui.${p ? ` Prochaine révision le ${dateFr(p)}.` : " Les révisions commencent quand une fiche est acquise : trois exercices réussis du premier coup."}</p><div class="actions"><a class="btn" href="#/calcul">Calcul du jour</a></div></div>`; return; }
   const r = Alea(graine()); let k = 0;
   const pose = () => {
     if (k >= l.length) { z.innerHTML = `<div class="page"><h1>Révisions terminées</h1><p class="chapo">Une fiche réussie du premier coup revient dans plus longtemps.</p><div class="actions"><a class="btn" href="#/carnet">Voir mon carnet</a></div></div>`; return; }
@@ -533,7 +576,7 @@ V.carnet = z => {
   const j = Object.entries(S.calcul).sort().slice(-7);
   z.innerHTML = `<div class="page"><h1>Mon carnet</h1><p class="chapo">Une fiche est acquise après trois exercices réussis du premier coup, sans indice. Elle revient ensuite en révision après 2 jours, puis 7, puis 21.</p>
     ${dues().length ? `<div class="actions" style="margin:0 0 1.6rem"><a class="btn" href="#/revision">Réviser ${pluriel(dues().length, "fiche")}</a></div>` : ""}
-    <table class="carnet"><thead><tr><th scope="col">Fiche</th><th scope="col">État</th><th scope="col">Niveau</th><th scope="col">Exercices</th><th scope="col">Prochaine révision</th></tr></thead>${ouverts().map(c => `<tbody><tr class="chap-l"><th scope="rowgroup" colspan="5">${titreChap(c)}</th></tr>${fichesDe(c).map(f => { const s = S.f[f.id] || {}; return `<tr><th scope="row"><a href="#/fiche/${f.id}">${f.num} ${rendre(f.titre)}</a></th><td>${NOM_STATUT[statut(f.id)]}</td><td>${jauge(f.id)}</td><td>${s.n ? `${s.ok || 0} réussi${s.ok > 1 ? "s" : ""} sur ${s.n}` : "Aucun"}</td><td>${s.next ? (aReviser(f.id) ? "Aujourd'hui" : dateFr(s.next)) : ""}</td></tr>`; }).join("")}</tbody>`).join("")}</table>
+    <table class="carnet"><thead><tr><th scope="col">Fiche</th><th scope="col">État</th><th scope="col">Niveau</th><th scope="col">Exercices</th><th scope="col">Prochaine révision</th></tr></thead>${[an(), 3 - an()].flatMap(a => visibles(a).filter(c => a === an() || c.fiches.some(f => S.f[f.id]))).map(c => `<tbody><tr class="chap-l"><th scope="rowgroup" colspan="5">${titreChap(c)}</th></tr>${fichesDe(c).map(f => { const s = S.f[f.id] || {}; return `<tr><th scope="row"><a href="#/fiche/${f.id}">${f.num} ${rendre(f.titre)}</a></th><td>${NOM_STATUT[statut(f.id)]}</td><td>${jauge(f.id)}</td><td>${s.n ? `${s.ok || 0} réussi${s.ok > 1 ? "s" : ""} sur ${s.n}` : "Aucun"}</td><td>${s.next ? (aReviser(f.id) ? "Aujourd'hui" : dateFr(s.next)) : ""}</td></tr>`; }).join("")}</tbody>`).join("")}</table>
     ${j.length ? `<section class="reglage"><h2>Calcul du jour</h2><p>${j.map(([d, v]) => `${dateFr(d)} : ${v}/6`).join(" · ")}</p></section>` : ""}
     <section class="reglage"><h2>Affichage</h2><label>Thème<select class="champ-f" id="theme"><option value="auto">Comme mon appareil</option><option value="clair">Clair</option><option value="sombre">Sombre</option></select></label></section>
     <section class="reglage"><h2>Sauvegarde</h2><p>Ta progression n'existe que dans ce navigateur. Télécharge-la pour la garder ou la reprendre sur un autre appareil.</p><div class="actions"><button type="button" class="btn secondaire" id="exporter">Télécharger</button><button type="button" class="btn secondaire" id="importer">Reprendre une sauvegarde</button><button type="button" class="btn lien" id="effacer">Tout effacer</button></div><input type="file" id="fichier" accept="application/json,.json" hidden><p id="info" role="status" style="margin-top:1rem"></p></section></div>`;
@@ -551,13 +594,36 @@ V.carnet = z => {
 const nuit = matchMedia("(prefers-color-scheme: dark)");
 function poserTheme() { const t = S.theme === "auto" ? (nuit.matches ? "sombre" : "clair") : S.theme; document.documentElement.dataset.theme = t; const m = $('meta[name="theme-color"]'); if (m) m.content = t === "sombre" ? "#0F1624" : "#FFFFFF"; }
 nuit.addEventListener("change", poserTheme);
-const poserFiliere = () => $$(".filiere button").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === S.filiere));
+const FILIERES = { 1: [["pcsi", "PCSI, PTSI"], ["mpsi", "MPSI, MP2I"]], 2: Object.entries(FIL2) };
+function changerFiliere(f) {
+  if (an() === 2) S.fil2 = f; else S.filiere = f;
+  sauver(); poserFiliere(); const p = location.hash.split("/")[1] || ""; if (["", "accueil", "fiches", "fiche"].includes(p) || /rediger$/.test(location.hash)) { const y = window.scrollY; aller(); window.scrollTo(0, y); }
+}
+/* Année et filière dans l'en-tête. En deuxième année, sur téléphone, une liste remplace les quatre boutons. */
+function poserFiliere() {
+  const n = an(), h = $(".filiere"), v = n === 2 ? fil2() : S.filiere, L = FILIERES[n];
+  document.documentElement.dataset.an = n; $("#etage").hidden = n !== 2;
+  if (h.dataset.an !== String(n)) {
+    h.dataset.an = n; h.innerHTML = L.map(([k, t]) => `<button type="button" data-f="${k}">${t}</button>`).join("") + (n === 2 ? `<select aria-label="Ma filière">${L.map(([k, t]) => `<option value="${k}">${t}</option>`).join("")}</select>` : "");
+    $$("button", h).forEach(b => { b.onclick = () => changerFiliere(b.dataset.f); }); if (n === 2) $("select", h).onchange = ev => changerFiliere(ev.target.value);
+  }
+  $$("button", h).forEach(b => b.setAttribute("aria-pressed", b.dataset.f === v)); if (n === 2) $("select", h).value = v;
+}
+/* Le chapitre dont parle l'adresse, pour savoir dans quelle année on se trouve. */
+function chapitreDe(page, a) {
+  if (page === "fiche" || page === "exercices") { const f = fiche(a); return f && f.chap; }
+  if (page === "probleme") return tousOuverts().find(c => c.problemes.some(p => p.id === a));
+  return page === "fiches" || page === "colle" ? tousOuverts().find(c => c.id === a) : page === "ete" || page === "point" ? chapEte() : null;
+}
 const RUBRIQUE = { "": "accueil", accueil: "accueil", fiches: "fiches", fiche: "fiches", entrainement: "entrainement", exercices: "entrainement", calcul: "entrainement", probleme: "entrainement", colle: "colle", carnet: "carnet", revision: "carnet", ete: "fiches", point: "fiches" };
 /* Textes fixes des pages : pas de « ? » ni de « : » seul en début de ligne. */
 function collerPonctuation(z) { const w = document.createTreeWalker(z, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode; if (/ [?!:;»]/.test(n.data)) n.data = n.data.replace(/(\S) (?=[?!:;»](?:\s|$))/g, "$1\u00a0"); } }
 function aller() {
   clearInterval(minuterie);
-  const z = $("#app"), [page = "", a, b, c] = location.hash.replace(/^#\/?/, "").split("/");
+  const z = $("#app"); let [page = "", a, b, c] = location.hash.replace(/^#\/?/, "").split("/");
+  if (page === "annee") { S.annee = a === "2" ? 2 : 1; if (S.annee === 2 && !S.fil2) S.fil2 = fil2(); sauver(); history.replaceState(null, "", "#/"); page = ""; }
+  const ch = chapitreDe(page, a); if (ch && ch.an === 2 && !S.annee) { S.annee = 2; sauver(); }
+  anPage = ch ? ch.an : null; poserFiliere();
   try { if (window.mathVirtualKeyboard) mathVirtualKeyboard.hide(); } catch (e) { /* rien */ }
   $$(".menu a").forEach(l => { if (l.dataset.nav === (RUBRIQUE[page] || "accueil")) l.setAttribute("aria-current", "page"); else l.removeAttribute("aria-current"); });
   (Object.prototype.hasOwnProperty.call(V, page) ? V[page] : V.accueil)(z, a, b, c);
@@ -567,8 +633,7 @@ function aller() {
   window.scrollTo(0, 0); if (page) z.focus({ preventScroll: true });
 }
 document.addEventListener("DOMContentLoaded", () => {
-  poserTheme(); poserFiliere(); majPastille();
-  $$(".filiere button").forEach(b => { b.onclick = () => { S.filiere = b.dataset.f; sauver(); poserFiliere(); const p = location.hash.split("/")[1] || ""; if (["", "accueil", "fiches", "fiche"].includes(p) || /rediger$/.test(location.hash)) { const y = window.scrollY; aller(); window.scrollTo(0, y); } }; });
+  poserTheme(); majPastille();
   window.addEventListener("hashchange", aller);
   document.addEventListener("click", ev => { const a = ev.target.closest('a[href^="#/"]'); if (a && a.getAttribute("href") === location.hash) { ev.preventDefault(); aller(); } });
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});

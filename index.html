@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envol</title>
-<meta name="description" content="Les maths de première année de prépa scientifique : fiches de cours, démonstrations pas à pas, figures à manipuler, exercices corrigés et colles blanches. Gratuit, sans compte.">
-<meta property="og:title" content="Envol, les maths de première année de prépa">
+<meta name="description" content="Les maths de prépa scientifique, en première et en deuxième année : fiches de cours, démonstrations pas à pas, figures à manipuler, exercices corrigés et colles blanches. Gratuit, sans compte.">
+<meta property="og:title" content="Envol, les maths de prépa">
 <meta property="og:description" content="Une fiche par notion, des exercices qui répondent aux erreurs, des colles blanches. Gratuit et sans compte.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://stexsnt.github.io/envol/apercu.png">
@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icones/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icones/icone-180.png">
-<script>try{var t=(JSON.parse(localStorage.getItem("envol.v1"))||{}).theme||"auto";document.documentElement.dataset.theme=t==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"sombre":"clair"):t}catch(e){}</script>
+<script>try{var s=JSON.parse(localStorage.getItem("envol.v1"))||{},t=s.theme||"auto",d=document.documentElement.dataset;d.an=s.annee||1;d.theme=t==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"sombre":"clair"):t}catch(e){}</script>
 <link rel="stylesheet" href="vendor/mathlive/mathlive-fonts.css">
 <link rel="stylesheet" href="vendor/mathlive/mathlive-static.css">
 <link rel="stylesheet" href="css/style.css">
@@ -21,7 +21,7 @@
 <body>
 <a class="evitement" href="#app">Aller au contenu</a>
 <header class="entete">
-  <a class="logo" href="#/" aria-label="Envol, accueil"><svg viewBox="0 0 52 36" aria-hidden="true"><path class="l-rampe" d="M3 32C10 32 16 30 20 24"/><path class="l-vol" d="M23 19.500C28 12 35 8 41 6.500"/><circle class="l-balle" cx="46" cy="6" r="5"/></svg><span>Envol</span></a>
+  <a class="logo" href="#/" aria-label="Envol, accueil"><svg viewBox="0 0 52 36" aria-hidden="true"><path class="l-rampe" d="M3 32C10 32 16 30 20 24"/><path class="l-vol" d="M23 19.500C28 12 35 8 41 6.500"/><circle class="l-balle" cx="46" cy="6" r="5"/></svg><span>Envol</span><span class="etage" id="etage" hidden>2e année</span></a>
   <nav class="menu" aria-label="Navigation principale">
     <a href="#/" data-nav="accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20 9 7l5 9 3-5 5 9Z"/></svg>Carte</a>
     <a href="#/fiches" data-nav="fiches"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5ZM9 11h6M9 15h6"/></svg>Fiches</a>
@@ -29,7 +29,7 @@
     <a href="#/colle" data-nav="colle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v12H3ZM12 16v4M8 20h8M7 9h6"/></svg>Colle</a>
     <a href="#/carnet" data-nav="carnet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V11M10 19V5M16 19v-6M21 19H3"/></svg>Carnet<span class="pastille" id="pastille" hidden></span></a>
   </nav>
-  <div class="filiere" role="group" aria-label="Ma filière"><button type="button" data-f="pcsi" aria-pressed="true">PCSI, PTSI</button><button type="button" data-f="mpsi" aria-pressed="false">MPSI, MP2I</button></div>
+  <div class="filiere" role="group" aria-label="Ma filière"></div>
 </header>
 <main id="app" tabindex="-1"><p class="page">Chargement…</p></main>
 <footer class="pied">
@@ -83,6 +83,7 @@
 <script src="js/cours-prehilbertiens.js"></script>
 <script src="js/cours-series.js"></script>
 <script src="js/cours-deux-variables.js"></script>
+<script src="js/cours-reduction.js"></script>
 <script src="js/exos-asymptotique.js"></script>
 <script src="js/exos-espaces.js"></script>
 <script src="js/exos-determinants.js"></script>
@@ -92,6 +93,7 @@
 <script src="js/exos-prehilbertiens.js"></script>
 <script src="js/exos-series.js"></script>
 <script src="js/exos-deux-variables.js"></script>
+<script src="js/exos-reduction.js"></script>
 <script src="js/problemes-asymptotique.js"></script>
 <script src="js/problemes-espaces.js"></script>
 <script src="js/problemes-determinants.js"></script>
@@ -101,6 +103,7 @@
 <script src="js/problemes-prehilbertiens.js"></script>
 <script src="js/problemes-series.js"></script>
 <script src="js/problemes-deux-variables.js"></script>
+<script src="js/problemes-reduction.js"></script>
 <script src="js/figures.js"></script>
 <script src="js/figures-raisonnement.js"></script>
 <script src="js/figures-calcul.js"></script>
@@ -120,6 +123,7 @@
 <script src="js/figures-prehilbertiens.js"></script>
 <script src="js/figures-series.js"></script>
 <script src="js/figures-deux-variables.js"></script>
+<script src="js/figures-reduction.js"></script>
 <script src="js/figures-ete.js"></script>
 <script src="js/app.js"></script>
 </body>

@@ -1,6 +1,6 @@
-# Envol, les maths de première année de prépa
+# Envol, les maths de prépa
 
-Site statique, dans la suite de Tremplin, pour les élèves de CPGE scientifiques (PCSI, PTSI, MPSI, MP2I).
+Site statique, dans la suite de Tremplin, pour les élèves de CPGE scientifiques : première année (PCSI, PTSI, MPSI, MP2I) et deuxième année (MP, MPI, PC, PSI, PT), en cours d'écriture.
 Aucun serveur, aucun compte, aucune donnée transmise : la progression reste dans le navigateur, avec sauvegarde par fichier.
 
 ## Contenu
@@ -65,10 +65,23 @@ Aucun serveur, aucun compte, aucune donnée transmise : la progression reste dan
   continuité ; dérivées partielles ; plan tangent ; gradient ; règle de la chaîne ; changement de variables ; points critiques ; étude d'un
   point critique), avec le problème « Descendre dans le brouillard » (descente de gradient). Une réponse en x et y est de type `fonction`,
   avec `lettre: ["x", "y"]` et des points de test à deux coordonnées. Avec ce chapitre, la première année est complète.
+- Chapitre 20, « Valeurs propres, diagonalisation », premier de la deuxième année : neuf fiches (sommes directes ; sous-espaces stables et
+  blocs ; valeurs propres ; polynôme caractéristique ; multiplicité ; diagonalisable ou pas ; diagonaliser et calculer des puissances ;
+  suites et évolutions ; trigonaliser), avec le problème « Où finissent les vélos ? », accessible à toutes les filières. Pas de polynômes
+  d'endomorphisme dans ce chapitre : ils sont hors programme en PT et viendront au chapitre 21.
 - Pour chaque fiche : exercices tirés au hasard (appliquer, chercher), exercices à rédiger avec barème, questions de colle. En plus, un calcul du jour.
 
 Programmes : BO spécial n° 1 du 11 février 2021. Une fiche ou un bloc marqué `mpsi: true` n'apparaît que dans la filière MPSI, MP2I.
 L'arithmétique élémentaire, que les programmes de PCSI et de PTSI placent avec le raisonnement, est traitée au chapitre 7 (fiches 7.1 à 7.3, sans congruences).
+
+## Mode deuxième année
+
+- Le bouton de la carte « Passer en 2e année » et les adresses `#/annee/1` et `#/annee/2` changent d'année (`S.annee`, gardé dans le navigateur).
+  `<html data-an="2">` change les couleurs : tout est en variables dans `css/style.css`, thème clair, sombre et impression.
+- Dans `CHAPITRES`, `an: 2` place un chapitre en deuxième année. `fil: ["mp", "psi"]` sur un chapitre, une fiche, un bloc ou un exercice le
+  réserve à ces filières (`mp` pour MP et MPI, `pc`, `psi`, `pt` ; filière choisie dans `S.fil2`). `mpsi: true` ne sert qu'en première année.
+- `avant` d'une fiche de deuxième année contient des identifiants de fiches de première année, et non des liens vers Tremplin.
+- Les révisions dues et le carnet couvrent les deux années.
 
 ## Fichiers
 
@@ -80,7 +93,7 @@ L'arithmétique élémentaire, que les programmes de PCSI et de PTSI placent ave
 
 Ajouter un chapitre : ses fichiers `cours-x.js`, `exos-x.js`, `problemes-x.js` (et `figures-x.js`), une ligne dans `OUVERTS`, les balises
 `<script>` d'`index.html`, la liste de `sw.js`, le nom du chapitre dans `CHAP` (`tests/verifier.js`), et les vignettes dans `js/app.js`.
-`node tests/carte.js` (à lancer à la main, avec Playwright et un serveur local sur le port 8799) vérifie que chaque lien de la carte reçoit bien le clic, de 901 à 2560 px. À relancer après tout changement de la carte ou du texte d'accueil.
+`node tests/carte.js` (à lancer à la main, avec Playwright et un serveur local sur le port 8799) vérifie que chaque lien des deux cartes reçoit bien le clic, de 901 à 2560 px. À relancer après tout changement de la carte ou du texte d'accueil.
 
 ## Vérifier et publier
 
@@ -105,6 +118,7 @@ Ajouter un chapitre : ses fichiers `cours-x.js`, `exos-x.js`, `problemes-x.js` (
     node tests/numerique-prehilbertiens.js 200    même contrôle pour le chapitre 17
     node tests/numerique-series.js 200    même contrôle pour le chapitre 18
     node tests/numerique-deux-variables.js 200    même contrôle pour le chapitre 19
+    node tests/numerique-reduction.js 200    même contrôle pour le chapitre 20
 
 Chaque envoi sur `main` lance ces contrôles puis met le site en ligne (branche `gh-pages`).
 À chaque publication, augmenter le numéro de `CACHE` dans `sw.js`.

@@ -1,5 +1,5 @@
 {
-  "name": "Envol, les maths de première année de prépa",
+  "name": "Envol, les maths de prépa",
   "short_name": "Envol",
   "description": "Fiches de cours, démonstrations pas à pas, exercices corrigés et colles blanches.",
   "lang": "fr", "start_url": "./", "scope": "./", "display": "standalone",
