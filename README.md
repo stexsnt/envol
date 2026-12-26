@@ -68,7 +68,11 @@ Aucun serveur, aucun compte, aucune donnée transmise : la progression reste dan
 - Chapitre 20, « Valeurs propres, diagonalisation », premier de la deuxième année : neuf fiches (sommes directes ; sous-espaces stables et
   blocs ; valeurs propres ; polynôme caractéristique ; multiplicité ; diagonalisable ou pas ; diagonaliser et calculer des puissances ;
   suites et évolutions ; trigonaliser), avec le problème « Où finissent les vélos ? », accessible à toutes les filières. Pas de polynômes
-  d'endomorphisme dans ce chapitre : ils sont hors programme en PT et viendront au chapitre 21.
+  d'endomorphisme dans ce chapitre : ils sont hors programme en PT, et traités au chapitre 21.
+- Chapitre 21, « Polynômes d'endomorphismes », absent de la filière PT : dix fiches, dont six communes à MP, MPI, PC et PSI (polynôme d'un
+  endomorphisme ; polynômes annulateurs ; inverse et puissances ; Lagrange et Vandermonde ; Cayley-Hamilton ; critère de diagonalisation) et
+  quatre réservées à MP et MPI (polynôme minimal ; lemme des noyaux ; nilpotents ; sous-espaces caractéristiques), avec le problème
+  « Le réseau parfait » (théorème de Hoffman et Singleton), accessible aux trois filières.
 - Pour chaque fiche : exercices tirés au hasard (appliquer, chercher), exercices à rédiger avec barème, questions de colle. En plus, un calcul du jour.
 
 Programmes : BO spécial n° 1 du 11 février 2021. Une fiche ou un bloc marqué `mpsi: true` n'apparaît que dans la filière MPSI, MP2I.
@@ -80,7 +84,7 @@ L'arithmétique élémentaire, que les programmes de PCSI et de PTSI placent ave
   `<html data-an="2">` change les couleurs : tout est en variables dans `css/style.css`, thème clair, sombre et impression.
 - Dans `CHAPITRES`, `an: 2` place un chapitre en deuxième année. `fil: ["mp", "psi"]` sur un chapitre, une fiche, un bloc ou un exercice le
   réserve à ces filières (`mp` pour MP et MPI, `pc`, `psi`, `pt` ; filière choisie dans `S.fil2`). `mpsi: true` ne sert qu'en première année.
-- `avant` d'une fiche de deuxième année contient des identifiants de fiches de première année, et non des liens vers Tremplin.
+- `avant` d'une fiche de deuxième année contient des identifiants de fiches d'Envol, de l'une ou l'autre année, et non des liens vers Tremplin.
 - Les révisions dues et le carnet couvrent les deux années.
 
 ## Fichiers
@@ -119,6 +123,7 @@ Ajouter un chapitre : ses fichiers `cours-x.js`, `exos-x.js`, `problemes-x.js` (
     node tests/numerique-series.js 200    même contrôle pour le chapitre 18
     node tests/numerique-deux-variables.js 200    même contrôle pour le chapitre 19
     node tests/numerique-reduction.js 200    même contrôle pour le chapitre 20
+    node tests/numerique-polynomes-endo.js 200    même contrôle pour le chapitre 21
 
 Chaque envoi sur `main` lance ces contrôles puis met le site en ligne (branche `gh-pages`).
 À chaque publication, augmenter le numéro de `CACHE` dans `sw.js`.
