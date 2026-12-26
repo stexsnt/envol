@@ -46,6 +46,8 @@ Aucun serveur, aucun compte, aucune donnée transmise : la progression reste dan
 - Chapitre 14, « Intégration » : neuf fiches (fonctions en escalier ; intégrale d'une fonction continue ; intégrale nulle, symétries,
   valeur moyenne ; sommes de Riemann ; rectangles et trapèzes ; lien entre intégrale et primitive ; formules de Taylor globales ;
   suites d'intégrales ; fonctions à valeurs complexes). Continuité uniforme et fonctions continues par morceaux : MPSI et MP2I seulement.
+- Chapitre 15, « Dénombrement » : huit fiches (cardinal ; choix successifs et listes ; listes d'éléments distincts, permutations ;
+  tiroirs ; combinaisons ; compter de deux façons ; choisir le bon modèle ; compter par récurrence). Même contenu pour toutes les filières.
 - Pour chaque fiche : exercices tirés au hasard (appliquer, chercher), exercices à rédiger avec barème, questions de colle. En plus, un calcul du jour.
 
 Programmes : BO spécial n° 1 du 11 février 2021. Une fiche ou un bloc marqué `mpsi: true` n'apparaît que dans la filière MPSI, MP2I.
@@ -79,6 +81,7 @@ Ajouter un chapitre : ses fichiers `cours-x.js`, `exos-x.js`, `problemes-x.js` (
     node tests/numerique-espaces.js 200    même contrôle pour le chapitre 12
     node tests/numerique-determinants.js 200    même contrôle pour le chapitre 13
     node tests/numerique-integration.js 200     même contrôle pour le chapitre 14
+    node tests/numerique-denombrement.js 100    même contrôle pour le chapitre 15
 
 Chaque envoi sur `main` lance ces contrôles puis met le site en ligne (branche `gh-pages`).
 À chaque publication, augmenter le numéro de `CACHE` dans `sw.js`.

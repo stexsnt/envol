@@ -80,8 +80,8 @@ function accolades(s) {
     return i < s.length ? "{" + s[i++] + "}" : "{}";
   };
   while (i < s.length) {
-    const m = s.slice(i).match(/^\\(frac|sqrt)(?![a-zA-Z])/);
-    if (m) { i += m[0].length; r += "\\" + m[1]; if (m[1] === "sqrt" && s[i] === "[") { const j = s.indexOf("]", i); i = j + 1; } r += arg(); if (m[1] === "frac") r += arg(); }
+    const m = s.slice(i).match(/^\\(frac|sqrt|binom)(?![a-zA-Z])/);
+    if (m) { i += m[0].length; r += "\\" + m[1]; if (m[1] === "sqrt" && s[i] === "[") { const j = s.indexOf("]", i); i = j + 1; } r += arg(); if (m[1] !== "sqrt") r += arg(); }
     else r += s[i++];
   }
   return r;
@@ -153,7 +153,7 @@ function lire(s) {
       if (voit("*")) { p++; acc = produit(acc, facteur(), true); }
       else if (voit("/")) { p++; acc = { k: "/", a: acc, b: facteur() }; }
       else if (debutFacteur()) acc = produit(acc, facteur(), false);
-      else if (voit("n") && t[p - 1].k === ")") acc = produit(acc, facteur(), false);      // ln(2)2^x
+      else if (voit("n") && (t[p - 1].k === ")" || t[p - 1].k === "!")) acc = produit(acc, facteur(), false);      // ln(2)2^x, 3!5!
       else if (voit("n")) throw new ErreurLecture("Il manque une opération entre deux nombres (par exemple ×).");
       else return acc;
     }
@@ -271,9 +271,9 @@ function evaluer(n, x) {
 
 /* Factorielle et coefficient binomial d'entiers naturels (constants). */
 const fact = k => { let r = 1; for (let i = 2; i <= k; i++) r *= i; return r; };
-const binom = (n, k) => k < 0 || k > n ? 0 : Math.round(fact(n) / (fact(k) * fact(n - k)));
+const binom = (n, k) => { if (k < 0 || k > n) return 0; k = Math.min(k, n - k); let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return Math.round(r); };
 function entierDe(n) {
-  const val = a => { const v = evaluer(a, null); if (!pEstConst(v) || pVal0(v).d !== 1 || pVal0(v).n < 0 || pVal0(v).n > 20) throw new ErreurLecture("La factorielle et les coefficients binomiaux portent sur des entiers naturels."); return pVal0(v).n; };
+  const val = a => { const v = evaluer(a, null); if (!pEstConst(v) || pVal0(v).d !== 1 || pVal0(v).n < 0 || pVal0(v).n > (n.k === "!" ? 18 : 60)) throw new ErreurLecture("La factorielle et les coefficients binomiaux portent sur des entiers naturels."); return pVal0(v).n; };
   return n.k === "!" ? fact(val(n.a)) : binom(val(n.a), val(n.b));
 }
 /* Valeur numérique (nombre flottant) d'un arbre, la lettre x valant v : sert aux réponses avec
@@ -444,6 +444,7 @@ function formeFactorisee(n, x, irr) {
 }
 /* Nombre : « fini » (un seul nombre ou une fraction), fraction irréductible, écriture décimale. */
 function formeNombre(n, forme) {
+  if (forme === "libre") return "";           // dénombrement : 2^8, 5! ou un coefficient binomial sont des réponses finies
   let s = sansPar(n); if (s.k === "-") s = sansPar(s.a);
   if (s.k === "%") s = sansPar(s.a);
   const entier = m => m.k === "n" && !m.dec;
