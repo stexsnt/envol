@@ -282,10 +282,11 @@ function evalNum(n, x, v) {
   switch (n.k) {
     case "n": return qVal(n.v);
     case "v":
-      if (x && n.n === x) return v;
+      if (Array.isArray(x)) { const k = x.indexOf(n.n); if (k >= 0) return v[k]; }      // plusieurs lettres : x = ["x", "y"], v = [2, 3]
+      else if (x && n.n === x) return v;
       if (n.n === "e") return Math.E;
       if (n.n === "π") return Math.PI;
-      throw new ErreurLecture(x ? `La lettre ${n.n} n'est pas attendue : l'expression s'écrit avec ${x}.` : `La réponse est un nombre : la lettre ${n.n} n'a rien à faire ici.`);
+      throw new ErreurLecture(x ? `La lettre ${n.n} n'est pas attendue : l'expression s'écrit avec ${[].concat(x).join(" et ")}.` : `La réponse est un nombre : la lettre ${n.n} n'a rien à faire ici.`);
     case "+": return n.t.reduce((s, e) => s + evalNum(e, x, v), 0);
     case "-": return -evalNum(n.a, x, v);
     case "*": return n.f.reduce((s, e) => s * evalNum(e, x, v), 1);

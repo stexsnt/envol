@@ -58,6 +58,10 @@ Aucun serveur, aucun compte, aucune donnée transmise : la progression reste dan
   positifs ; comparaison à une intégrale, Riemann ; convergence absolue ; série exponentielle ; étudier une suite avec une série) et trois en
   MPSI et MP2I (séries alternées ; familles de réels positifs ; familles sommables et produit de Cauchy), avec le problème « La fourmi et
   l'élastique », accessible à tous.
+- Chapitre 19, « Fonctions de deux variables » : neuf fiches, communes à toutes les filières (surfaces et lignes de niveau ; ouverts et
+  continuité ; dérivées partielles ; plan tangent ; gradient ; règle de la chaîne ; changement de variables ; points critiques ; étude d'un
+  point critique), avec le problème « Descendre dans le brouillard » (descente de gradient). Une réponse en x et y est de type `fonction`,
+  avec `lettre: ["x", "y"]` et des points de test à deux coordonnées. Avec ce chapitre, la première année est complète.
 - Pour chaque fiche : exercices tirés au hasard (appliquer, chercher), exercices à rédiger avec barème, questions de colle. En plus, un calcul du jour.
 
 Programmes : BO spécial n° 1 du 11 février 2021. Une fiche ou un bloc marqué `mpsi: true` n'apparaît que dans la filière MPSI, MP2I.
@@ -95,6 +99,7 @@ Ajouter un chapitre : ses fichiers `cours-x.js`, `exos-x.js`, `problemes-x.js` (
     node tests/numerique-probabilites.js 200    même contrôle pour le chapitre 16
     node tests/numerique-prehilbertiens.js 200    même contrôle pour le chapitre 17
     node tests/numerique-series.js 200    même contrôle pour le chapitre 18
+    node tests/numerique-deux-variables.js 200    même contrôle pour le chapitre 19
 
 Chaque envoi sur `main` lance ces contrôles puis met le site en ligne (branche `gh-pages`).
 À chaque publication, augmenter le numéro de `CACHE` dans `sw.js`.

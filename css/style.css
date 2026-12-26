@@ -306,3 +306,4 @@ table.loi { margin: .7em 0; border-collapse: collapse; font-size: .92em; line-he
 table.loi :is(th, td) { padding: .38em clamp(.42em, 2vw, .8em); text-align: center; font-weight: 400; }
 table.loi thead th { border-bottom: 1.5px solid currentColor; }
 table.loi tr > th:first-child { border-right: 1.5px solid currentColor; }
+.s-facette { stroke-width: .7; stroke-opacity: .55; stroke-linejoin: round; } .s-plan-f.s-facette { fill: color-mix(in srgb, var(--analyse) 20%, var(--papier)); fill-opacity: .93; } .s-plan-g.s-facette { fill: color-mix(in srgb, var(--algebre) 24%, var(--papier)); fill-opacity: .93; }
