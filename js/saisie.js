@@ -41,7 +41,10 @@ const etapesTex = l => l.reduce((g, m) => { if (!g.length || /^\\(?:iff|Longleft
 const agrandirExposants = t => t.replace(/\^\{((?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*)\}/g, (m, x) => `^{${x.replace(/\\frac/g, "\\tfrac")}}`);
 /* Matrice qui contient des fractions : un peu d'air entre les lignes. */
 const airMatrices = t => t.replace(/\\begin\{(pmatrix|array)\}[\s\S]*?\\end\{\1\}/g, m => /\\frac/.test(m) ? m.replace(/\\\\\[?|\\[a-zA-Z]+/g, x => x === "\\\\" ? "\\\\[6pt]" : x) : m);
+/* Crochet ouvrant suivi d'un signe, « ]-2 » : le signe est celui du nombre, pas une soustraction. */
+const signeBorne = t => t.replace(/(^|[=(,\s]|\\(?:in|cap|cup|subset|times|mapsto|to)(?:\\,)?)\]-/g, "$1]{-}");
 function formule(latex, suite = "") {
+  latex = signeBorne(latex);
   latex = airMatrices(latex); latex = agrandirExposants(latex).replace(/\\dots(?![a-zA-Z])/g, "\\ldots").replace(/\\overline(\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})/g, "\\mathord{\\overline$1}");   // MathLive colle les signes à la barre     // MathLive ne connaît pas \dots
   if (!ML) return `<code>${esc(latex)}</code>`;
   try {

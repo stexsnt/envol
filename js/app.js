@@ -11,7 +11,7 @@ const graine = () => (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
 const pluriel = (n, m, p) => `${n} ${n > 1 ? p || m + "s" : m}`;
 
 /* ---------- État ---------- */
-const etatVide = () => ({ v: 1, filiere: "pcsi", theme: "auto", f: {}, calcul: {}, colles: [], pb: {} });
+const etatVide = () => ({ v: 1, filiere: "pcsi", theme: "auto", f: {}, calcul: {}, colles: [], pb: {}, ete: null });
 function charger() { try { return Object.assign(etatVide(), JSON.parse(localStorage.getItem(CLE) || "{}")); } catch (e) { return etatVide(); } }
 let S = charger();
 function sauver() { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) { /* stockage indisponible : la progression reste en mémoire */ } majPastille(); }
@@ -20,6 +20,7 @@ const mpsi = () => S.filiere === "mpsi", visible = x => !x.mpsi || mpsi();
 /* ---------- Contenu ---------- */
 /* Chapitres ouverts. Pour en ajouter un : ses trois fichiers (cours, exos, problemes), puis une ligne ici. */
 const OUVERTS = {
+  ete: { fiches: COURS_ETE, exos: EXOS_ETE, problemes: PROBLEMES_ETE, dit: "Neuf fiches pour arriver en prépa l'esprit tranquille. Rien de nouveau dans les sept premières : du calcul de terminale, sans calculatrice, jusqu'à ce qu'il soit sûr. Les deux dernières préparent le vrai changement : lire et écrire des mathématiques." },
   raisonnement: { fiches: COURS_RAISONNEMENT, exos: EXOS_RAISONNEMENT, problemes: PROBLEMES_RAISONNEMENT, dit: "Le vocabulaire et les réflexes de toute l'année : écrire une phrase exacte, la nier, choisir un raisonnement, suivre un élément." },
   calcul: { fiches: COURS_CALCUL, exos: EXOS_CALCUL, problemes: PROBLEMES_CALCUL, dit: "La boîte à outils de l'année : sommes, binôme, inégalités, systèmes, trigonométrie. Tout ce qui doit devenir automatique." },
   complexes: { fiches: COURS_COMPLEXES, exos: EXOS_COMPLEXES, problemes: PROBLEMES_COMPLEXES, dit: "Une seule règle nouvelle, et tout devient plus simple : la trigonométrie, les équations, la géométrie. Si tu n'as pas suivi les maths expertes, commence bien par la première fiche." },
@@ -43,9 +44,10 @@ const OUVERTS = {
 const EXOS = Object.assign({}, ...Object.values(OUVERTS).map(o => o.exos));
 /* Chapitres dans l'ordre du programme ; x et y : position sur la carte (1440 × 720). */
 const CHAPITRES = [
-  { id: "raisonnement", nom: "Raisonnement et ensembles", dom: "base", s: 1, x: 150, y: 580 },
+  { id: "ete", nom: "Passerelle de l'été", dom: "base", s: 0, x: 95, y: 662 },
+  { id: "raisonnement", nom: "Raisonnement et ensembles", dom: "base", s: 1, x: 175, y: 552 },
   { id: "calcul", nom: "Calcul algébrique, trigonométrie", dom: "base", s: 1, x: 310, y: 652 },
-  { id: "complexes", nom: "Nombres complexes", dom: "algebre", s: 1, x: 420, y: 475 },
+  { id: "complexes", nom: "Nombres complexes", dom: "algebre", s: 1, x: 425, y: 490 },
   { id: "techniques", nom: "Dérivées, primitives, équations différentielles", dom: "analyse", s: 1, x: 430, y: 578 },
   { id: "suites", nom: "Nombres réels et suites", dom: "analyse", s: 1, x: 575, y: 525 },
   { id: "fonctions", nom: "Limites, continuité, dérivabilité", dom: "analyse", s: 1, x: 730, y: 455 },
@@ -63,9 +65,11 @@ const CHAPITRES = [
   { id: "series", nom: "Séries", dom: "analyse", s: 2, x: 1160, y: 225 },
   { id: "deux-variables", nom: "Fonctions de deux variables", dom: "analyse", s: 2, x: 1300, y: 145 }
 ];
-CHAPITRES.forEach((c, i) => { c.num = i + 1; Object.assign(c, OUVERTS[c.id]); if (c.fiches) c.fiches.forEach(f => { f.chap = c; }); });
+/* Le chapitre 0 est la passerelle entre la terminale et la prépa. */
+CHAPITRES.forEach((c, i) => { c.num = i; Object.assign(c, OUVERTS[c.id]); if (c.fiches) c.fiches.forEach(f => { f.chap = c; }); });
 const tousOuverts = () => CHAPITRES.filter(c => c.fiches), ouverts = () => tousOuverts().filter(visible), fichesDe = c => c.fiches.filter(visible);
 const FICHES = () => ouverts().flatMap(fichesDe), fiche = id => tousOuverts().flatMap(c => c.fiches).find(f => f.id === id);
+const titreChap = c => c.num ? `Chapitre ${c.num}. ${c.nom}` : c.nom, nomCourt = c => c.num ? `${c.num}. ${c.nom}` : c.nom;
 const NOM_DOM = { analyse: "Analyse", algebre: "Algèbre", lineaire: "Algèbre linéaire", proba: "Probabilités" };
 
 /* ---------- Progression : cinq niveaux et révisions espacées ---------- */
@@ -98,21 +102,30 @@ function chemin(pts) {
   return d;
 }
 function carte() {
-  const l = CHAPITRES.filter(visible), pts = d => l.filter(c => c.dom === d).map(c => [c.x, c.y]).sort((a, b) => a[0] - b[0]), R = [150, 580], K = [310, 652];
-  const traces = [["base", [[30, 655], R, K]], ["analyse", [K, ...pts("analyse")]], ["algebre", [R, ...pts("algebre")]], ["lineaire", [K, [430, 684], ...pts("lineaire")]], ["proba", [[800, 678], ...pts("proba")]]];
+  const l = CHAPITRES.filter(visible), pts = d => l.filter(c => c.dom === d).map(c => [c.x, c.y]).sort((a, b) => a[0] - b[0]), R = [175, 552], K = [310, 652];
+  const traces = [["base", [[95, 662], R, K]], ["analyse", [K, ...pts("analyse")]], ["algebre", [R, ...pts("algebre")]], ["lineaire", [K, [430, 684], ...pts("lineaire")]], ["proba", [[800, 678], ...pts("proba")]]];
   return `<div class="massif"><svg viewBox="0 0 1440 720" preserveAspectRatio="none" aria-hidden="true">
     <path class="r1" d="M0 640C180 560 260 520 420 420C560 330 640 240 800 180C980 110 1090 20 1160 0C1240 -35 1330 -180 1380 -460H1440V720H0Z"/><path class="r2" d="M170 720C330 650 420 600 560 500C700 400 790 330 930 270C1090 200 1180 90 1260 0C1320 -60 1380 -200 1410 -460H1440V720Z"/><path class="r3" d="M520 720C660 660 760 590 880 500C1010 400 1110 340 1230 260C1330 190 1390 110 1440 40V720Z"/><path class="r4" d="M900 720C1010 650 1090 580 1190 490C1290 400 1370 330 1440 250V720Z"/>
     <g class="courbes"><path d="M60 660C220 585 330 540 480 440C620 345 700 270 850 215C1010 155 1120 50 1200 0"/><path d="M290 720C440 640 540 580 660 490C800 385 880 340 1020 270C1160 195 1270 95 1340 0"/><path d="M400 720C560 645 650 585 770 495C900 395 1000 345 1130 265C1260 180 1350 80 1410 0"/><path d="M660 720C790 650 880 585 990 495C1110 395 1210 330 1320 250C1380 205 1420 165 1440 140"/><path d="M780 720C900 650 980 585 1090 495C1200 400 1290 335 1440 190"/><path d="M1040 720C1140 650 1230 570 1310 490C1360 440 1400 400 1440 370"/></g>
     ${traces.map(([d, p]) => `<path class="chemin d-${d}" d="${chemin(p)}"/>`).join("")}</svg>
     ${l.map(c => { const e = etatChap(c), st = `class="sommet ${e} d-${c.dom}" style="left:${c.x / 14.4}%;top:${c.y / 7.2}%"`; return c.fiches ? `<a ${st} href="#/fiches/${c.id}">${triangle}<span>${c.nom}</span></a>` : `<div ${st}>${triangle}<span>${c.nom}</span></div>`; }).join("")}
-    <p class="repere-carte" style="left:1.6%;bottom:.8%">Terminale</p><p class="repere-carte" style="right:2%;top:6%">Vers la deuxième année</p></div>
+    <p class="repere-carte" style="right:2%;top:6%">Vers la deuxième année</p></div>
   <div class="legende">${Object.entries(NOM_DOM).map(([d, n]) => `<span class="d-${d}"><i></i>${n}</span>`).join("")}<p>Triangle doré : à découvrir ou en cours. Plein : acquis.</p></div>
-  <div class="sentier">${[1, 2].map(s => `<h2>${s === 1 ? "Premier semestre" : "Second semestre"}</h2><ol>${l.filter(c => c.s === s).map(c => { const e = etatChap(c); return `<li class="d-${c.dom} ${e}">${triangle}${c.fiches ? `<a href="#/fiches/${c.id}">${c.nom}</a>` : `<span>${c.nom}</span>`}</li>`; }).join("")}</ol>`).join("")}<p class="doux">Triangle doré : à découvrir ou en cours. Plein : acquis.</p></div>`;
+  <div class="sentier">${[0, 1, 2].map(s => `<h2>${["Avant la rentrée", "Premier semestre", "Second semestre"][s]}</h2><ol>${l.filter(c => c.s === s).map(c => { const e = etatChap(c); return `<li class="d-${c.dom} ${e}">${triangle}${c.fiches ? `<a href="#/fiches/${c.id}">${c.nom}</a>` : `<span>${c.nom}</span>`}</li>`; }).join("")}</ol>`).join("")}<p class="doux">Triangle doré : à découvrir ou en cours. Plein : acquis.</p></div>`;
 }
 /* Petits dessins des cartes de fiches. */
 const VIGNETTES = (() => {
   const p = (n, f) => Array.from({ length: n }, (_, k) => f(k + 1)).join("");
   return {
+    racinefig: `<path class="t" d="M30 98H190"/><path class="b" d="M44 98H164V18"/><path class="m" d="M44 98 164 18"/><path class="b pt" d="M44 98h.1M164 98h.1M164 18h.1"/>`,
+    identitefig: `<path class="t" d="M66 11H154V99H66Z"/><path class="b" d="M66 11H122V67H66Z"/><path class="m" d="M122 67H154V99H122Z"/>`,
+    fantomefig: `<path class="t" d="M14 66H206M96 6V104"/><path class="b" d="M44 66C46 40 90 22 200 14"/><path class="t" d="M44 66C46 88 80 98 130 104"/><path class="m" d="M36 104 134 6"/><path class="m pt" d="M116 24h.1M46 94h.1"/>`,
+    coursefig: `<path class="t" d="M22 98H206M22 104V8"/><path class="b" d="M22 98 200 10"/><path class="m" d="M30 104C38 50 90 34 200 26"/><path class="m pt" d="M164 28h.1"/>`,
+    pentefig: `<path class="t" d="M14 84H206"/><path class="b" d="M20 100C44 8 80 8 110 50S172 92 200 14"/><path class="m" d="M30 23H102"/><path class="m pt" d="M66 23h.1"/>`,
+    partiesfig: `<path class="t" d="M40 100H196M40 104V8M40 22H164V100"/><path class="b" d="M40 100C100 94 144 74 164 22"/><path class="m pt" d="M164 22h.1"/>`,
+    associesfig: `<circle class="t" cx="110" cy="55" r="44"/><path class="t" d="M54 55H166M110 4V106"/><path class="b" d="M110 55 146 30"/><path class="m" d="M110 55 74 30"/><path class="t" d="M74 30H146"/><path class="b pt" d="M146 30h.1"/><path class="m pt" d="M74 30h.1"/>`,
+    sensfig: `<path class="t" d="M14 90H206M40 85V95M75 85V95M110 85V95M145 85V95M180 85V95"/><path class="b" style="stroke-width:9" d="M145 34H202"/><path class="m" style="stroke-width:9" d="M18 62H75M145 62H202"/>`,
+    dominofig: `<path class="t" d="M14 92H206"/><path class="b" d="M24 92 58 50M54 92 88 50M84 92 118 50"/><path class="m" d="M124 92V38M154 92V38M184 92V38"/>`,
     division: `<path class="t" d="M10 66H210"/><path class="b" d="M30 50V82M80 50V82M130 50V82M180 50V82"/><path class="m" d="M80 34H114M106 26 114 34 106 42"/><path class="m pt" d="M114 66h.1"/>`,
     euclide: `<rect class="t" x="40" y="11" width="140" height="88"/><path class="b" d="M128 11V99M128 63H180"/><path class="m" d="M164 63V99M128 63V99H164V63Z"/>`,
     crible: `<path class="t pt" stroke-linecap="round" style="stroke-width:5" d="M28 14h.1M109 14h.1M163 14h.1M28 34h.1M55 34h.1M82 34h.1M136 34h.1M190 34h.1M28 54h.1M55 54h.1M109 54h.1M163 54h.1M190 54h.1M28 74h.1M82 74h.1M109 74h.1M136 74h.1M163 74h.1M190 74h.1M55 94h.1M109 94h.1M136 94h.1M163 94h.1M190 94h.1"/><path class="m pt" d="M55 14h.1M82 14h.1M136 14h.1M190 14h.1M109 34h.1M163 34h.1M82 54h.1M136 54h.1M55 74h.1M28 94h.1M82 94h.1"/>`,
@@ -272,9 +285,9 @@ const VIGNETTES = (() => {
   };
 })();
 const carteFiche = f => `<li><a class="vignette st-${statut(f.id)}" href="#/fiche/${f.id}"><span class="vig-tete"><b>${f.num}</b><span>${NOM_STATUT[statut(f.id)]}</span></span><svg viewBox="0 0 220 110" aria-hidden="true">${VIGNETTES[f.vignette]}</svg><span class="vig-nom">${rendre(f.titre)}</span></a></li>`;
-const listeFiches = c => `<h2 class="titre-chap">Chapitre ${c.num}. ${c.nom}</h2><ul class="fiches">${fichesDe(c).map(carteFiche).join("")}</ul>`;
+const listeFiches = c => `<h2 class="titre-chap">${titreChap(c)}</h2><ul class="fiches">${fichesDe(c).map(carteFiche).join("")}</ul>`;
 /* La dernière fiche commencée et pas encore acquise, sinon la première à lire après la plus avancée du même chapitre. */
-const ficheEnCours = () => { const l = FICHES(); return l.find(x => statut(x.id) === "encours") || l.find(x => statut(x.id) === "alire" && x.chap.fiches.some(f => S.f[f.id])) || l.find(x => statut(x.id) === "alire"); };
+const ficheEnCours = () => { const l = FICHES(); return l.find(x => statut(x.id) === "encours") || l.find(x => statut(x.id) === "alire" && x.chap.fiches.some(f => S.f[f.id])) || l.find(x => x.chap.num && statut(x.id) === "alire"); };
 function etapeSuivante() {
   const d = dues(); if (d.length) return { lien: "#/revision", txt: `Réviser : ${pluriel(d.length, "fiche")}` };
   const f = ficheEnCours();
@@ -285,13 +298,13 @@ function etapeSuivante() {
 /* ---------- Pages ---------- */
 const V = {};
 V.accueil = z => {
-  const e = etapeSuivante(), f = ficheEnCours(), c = f ? f.chap : ouverts()[0];
+  const e = etapeSuivante(), f = ficheEnCours(), c = f ? f.chap : ouverts()[1], neuf = !Object.keys(S.f).length;
   z.innerHTML = `<section class="releve"><div class="releve-texte"><h1>Après le tremplin, l'envol</h1>
     <p>Les maths de première année de prépa : une fiche par notion, des exercices qui répondent à tes erreurs, et une carte pour voir ce qui mène à quoi.</p>
-    <div class="actions"><a class="btn" href="${e.lien}">${e.txt}</a></div></div>${carte()}</section>
-  <section class="bande"><div class="tete-bande"><h2>Une fiche, une notion, une page</h2><p>Chaque fiche donne les définitions, les théorèmes, les démonstrations à connaître, une méthode et les pièges. Elle s'imprime sur une feuille A4, recto verso.</p></div>${listeFiches(c)}<div class="actions"><a class="btn secondaire" href="#/fiches">Tous les chapitres ouverts</a></div></section>
+    <div class="actions">${neuf ? `<a class="btn" href="#/fiches/raisonnement">Je suis en prépa</a><a class="btn secondaire" href="#/ete">J'y entre en septembre</a>` : `<a class="btn" href="${e.lien}">${e.txt}</a>`}</div></div>${carte()}</section>
+  <section class="bande"><div class="tete-bande"><h2>Une fiche, une notion, une page</h2><p>Chaque fiche donne les définitions, les théorèmes, les démonstrations à connaître, une méthode et les pièges. Elle s'imprime sur une feuille A4, recto verso.</p></div>${listeFiches(c)}<div class="actions"><a class="btn secondaire" href="#/fiches">Tous les chapitres</a></div></section>
   <section class="bande nuit"><h2>Quatre façons de s'entraîner</h2>${voies()}</section>
-  <section class="bande rose"><div class="duo"><h2>Un point de terminale qui résiste ? Retour au tremplin</h2><div><p>Chaque fiche indique ce qu'il faut savoir avant de commencer, avec un lien vers la capacité correspondante de Tremplin : une fiche méthode, un exercice guidé, puis tu reviens ici.</p><div class="actions"><a class="btn contour" href="${TREMPLIN}recurrence">Revoir la récurrence</a><a class="btn contour" href="${TREMPLIN}limites-suites">Revoir les limites de suites</a></div></div></div></section>`;
+  <section class="bande rose"><div class="duo"><h2>Un point de terminale qui résiste ? Retour au tremplin</h2><div><p>Chaque fiche indique ce qu'il faut savoir avant de commencer, avec un lien vers la capacité correspondante de Tremplin : une fiche méthode, un exercice guidé, puis tu reviens ici. La passerelle de l'été reprend l'essentiel de la terminale en neuf fiches.</p><div class="actions"><a class="btn contour" href="#/ete">La passerelle de l'été</a><a class="btn contour" href="${TREMPLIN}recurrence">Revoir la récurrence</a><a class="btn contour" href="${TREMPLIN}limites-suites">Revoir les limites de suites</a></div></div></div></section>`;
 };
 const voies = (h = "h3") => `<div class="voies">
   <div class="voie"><${h}>Calcul du jour</${h}><p>Six calculs sans calculatrice, corrigés aussitôt. Les mêmes pour tout le monde ce jour-là.</p><p class="ex-voie">${formule(T`\sum_{k=1}^{n}k(k+1)=\ ?`)}</p><a class="btn or" href="#/calcul">Calculer</a></div>
@@ -300,10 +313,35 @@ const voies = (h = "h3") => `<div class="voies">
   <div class="voie"><${h}>Problème</${h}><p>Un problème original, dans l'esprit des écrits, avec un barème pour s'évaluer.</p><p class="ex-voie">Deux ensembles infinis ont-ils toujours la même taille ?</p><a class="btn or" href="#/probleme">Choisir un problème</a></div></div>`;
 const pbDe = c => c.problemes.map(p => `<a class="btn secondaire" href="#/probleme/${p.id}">Le problème du chapitre</a>`).join("");
 V.fiches = (z, id) => {
+  if (id === "ete") return V.ete(z);
   const c = ouverts().find(x => x.id === id), v = CHAPITRES.filter(visible).filter(x => !x.fiches);
   if (c) { z.innerHTML = `<div class="page large"><p class="fil"><a href="#/fiches">Tous les chapitres</a></p><h1>${c.nom}</h1><p class="chapo">${c.dit}</p>${listeFiches(c)}<div class="actions">${pbDe(c)}<a class="btn secondaire" href="#/colle/${c.id}">Passer une colle blanche</a></div></div>`; return; }
-  z.innerHTML = `<div class="page large"><h1>Fiches de cours</h1><p class="chapo">Le site se construit chapitre par chapitre. Dans un chapitre, lis les fiches dans l'ordre : chacune s'appuie sur les précédentes.</p>${ouverts().map(listeFiches).join("")}
-    <h2 class="titre-chap">En préparation</h2><p class="doux" style="max-width:60em;margin-top:.8rem">${v.map(x => x.nom).join(" · ")}</p></div>`;
+  z.innerHTML = `<div class="page large"><h1>Fiches de cours</h1><p class="chapo">Tous les chapitres de première année sont là. Dans un chapitre, lis les fiches dans l'ordre : chacune s'appuie sur les précédentes.</p>${ouverts().map(listeFiches).join("")}${v.length ? `<h2 class="titre-chap">En préparation</h2><p class="doux" style="max-width:60em;margin-top:.8rem">${v.map(x => x.nom).join(" · ")}</p>` : ""}</div>`;
+};
+
+/* ---------- Passerelle de l'été ---------- */
+const chapEte = () => CHAPITRES[0];
+const SEMAINES = [["Calculer juste", "Sans calculatrice, sur papier. Refais chaque calcul manqué le lendemain.", ["ete-calcul", "ete-algebre", "ete-equations"]], ["Étudier des fonctions", "Les formules doivent venir sans réfléchir. Contrôle chaque résultat avec une valeur simple.", ["ete-exp-ln", "ete-derivation"]], ["Intégrer, tourner sur le cercle", "Un dessin avant chaque calcul : une aire, un cercle.", ["ete-integration", "ete-trigo"]], ["Lire et rédiger", "La semaine la plus utile. Rédige au moins deux exercices en entier, puis essaie le problème.", ["ete-logique", "ete-redaction"]]];
+V.ete = z => {
+  const c = chapEte(), t = S.ete, faibles = t ? c.fiches.filter(f => t.r[f.id] !== "franc" && niveauF(f.id) < 3) : [];
+  const etat = f => niveauF(f.id) >= 3 ? NOM_STATUT[statut(f.id)] : t ? (t.r[f.id] === "franc" ? "Réussie au test" : "À travailler d'abord") : NOM_STATUT[statut(f.id)];
+  z.innerHTML = `<div class="page large"><p class="fil"><a href="#/fiches">Tous les chapitres</a></p><h1>${c.nom}</h1><p class="chapo">${c.dit}</p>
+    ${t ? `<p class="message-n">Test du ${dateFr(t.j)} : ${pluriel(Object.values(t.r).filter(q => q === "franc").length, "réponse juste", "réponses justes")} sur ${c.fiches.length}. ${faibles.length ? `Commence par ${faibles.length > 1 ? "ces fiches" : "cette fiche"} : ${faibles.map(f => `<a href="#/fiche/${f.id}">${f.court.toLowerCase()}</a>`).join(", ")}.` : "Tu peux passer au problème, ou au chapitre 1."}</p>` : ""}
+    <div class="actions"><a class="btn" href="#/point">${t ? "Refaire le test" : "Faire le point en 9 questions"}</a><a class="btn secondaire" href="#/probleme/${c.problemes[0].id}">Le problème : ${c.problemes[0].titre.toLowerCase()}</a></div>
+    <h2 class="titre-chap">Quatre semaines, une demi-heure par jour</h2><p class="doux" style="max-width:46em;margin-top:.8rem">Ce calendrier est une proposition. Garde de vraies vacances : un mois de travail léger, juste avant la rentrée, vaut mieux que tout l'été.</p>
+    <ol class="semaines">${SEMAINES.map(([n, d, l], i) => `<li><h3>Semaine ${i + 1}. ${n}</h3><p>${d}</p><ul>${l.map(id => { const f = fiche(id); return `<li><a href="#/fiche/${id}">${f.num} ${f.court}</a><span>${etat(f)}</span></li>`; }).join("")}</ul></li>`).join("")}</ol>
+    <h2 class="titre-chap">Les neuf fiches</h2><ul class="fiches">${fichesDe(c).map(carteFiche).join("")}</ul><div class="actions"><a class="btn secondaire" href="#/colle/${c.id}">Passer une colle blanche</a><a class="btn secondaire" href="#/fiches/raisonnement">Ensuite : le chapitre 1</a></div></div>`;
+};
+/* Le test : une question de niveau 1 par fiche, un seul essai. */
+V.point = z => {
+  const F = chapEte().fiches, r = Alea(graine()), res = {}; let k = 0;
+  const pose = () => {
+    if (k >= F.length) { S.ete = { j: aujourdhui(), r: res }; sauver(); location.hash = "#/ete"; return; }
+    const f = F[k], ex = r.choix(EXOS[f.id].exos.filter(e => e.niv === 1));
+    z.innerHTML = `<div class="page"><h1>Faire le point</h1><p class="chapo">Une question par fiche, un seul essai, sans calculatrice. Question ${k + 1} sur ${F.length} : ${f.court.toLowerCase()}.</p><div class="serie" role="img" aria-label="${k} questions faites">${F.map(g => `<i class="${res[g.id] ? "r-" + res[g.id] : ""}"></i>`).join("")}</div><div id="pt"></div>${aideClavier}</div>`;
+    Question($("#pt", z), ex.gen(r), { mode: "flash", fin: ({ qualite }) => { res[f.id] = qualite; k++; $("#pt", z).insertAdjacentHTML("beforeend", `<div class="actions"><button type="button" class="btn" id="suivant">${k < F.length ? "Question suivante" : "Voir le bilan"}</button></div>`); $("#suivant", z).onclick = pose; $("#suivant", z).focus({ preventScroll: true }); } });
+  };
+  pose();
 };
 
 /* ---------- Une fiche ---------- */
@@ -333,7 +371,7 @@ V.fiche = (z, id) => {
   const f = fiche(id); if (!f) return V.fiches(z);
   const c = f.chap, V0 = fichesDe(c), voisines = V0.includes(f) ? V0 : c.fiches, i = voisines.indexOf(f), bl = f.blocs.filter(visible), nomBloc = b => b.type === "pieges" ? "Pièges" : b.type === "methode" ? "Méthode" : b.titre;
   const s = suivi(id); if (!s.lue) { s.lue = aujourdhui(); sauver(); }
-  z.innerHTML = `<article class="fiche-c"><header class="f-tete"><p class="papier">Envol, fiche ${f.num}${mpsi() ? ", MPSI et MP2I" : ", PCSI et PTSI"}. stexsnt.github.io/envol</p><p class="fil"><a href="#/fiches/${c.id}">Chapitre ${c.num} : ${c.nom.toLowerCase()}</a><span style="align-self:center">Fiche ${f.num}, environ ${f.duree} min</span></p>
+  z.innerHTML = `<article class="fiche-c"><header class="f-tete"><p class="papier">Envol, fiche ${f.num}${!c.num ? ", passerelle de l'été" : mpsi() ? ", MPSI et MP2I" : ", PCSI et PTSI"}. stexsnt.github.io/envol</p><p class="fil"><a href="#/fiches/${c.id}">${c.num ? `Chapitre ${c.num} : ${c.nom.toLowerCase()}` : c.nom}</a><span style="align-self:center">Fiche ${f.num}, environ ${f.duree} min</span></p>
     <h1>${rendre(f.titre)}</h1>${f.mpsi ? `<p style="margin:.9rem 0 0"><span class="etiq-mpsi" style="margin:0">MPSI, MP2I</span></p>` : ""}<p class="accroche">${rendre(f.accroche)}</p>
     <p class="avant">À savoir avant, sur Tremplin : ${f.avant.map(([n, c]) => `<a href="${TREMPLIN}${c}">${rendre(n)}</a>`).join(", ")}.</p>
     <div class="actions"><a class="btn" href="#/exercices/${id}">Exercices</a><button type="button" class="btn secondaire" id="imprimer">Version A4</button></div></header>
@@ -348,7 +386,7 @@ V.fiche = (z, id) => {
 };
 
 /* ---------- Exercices ---------- */
-V.entrainement = z => { z.innerHTML = `<section class="bande nuit"><h1>S'entraîner</h1>${voies("h2")}</section><div class="page"><h2>Exercices par fiche</h2>${ouverts().map(c => `<h3 class="titre-chap">Chapitre ${c.num}. ${c.nom}</h3><ul class="liste-exos" style="margin-top:.8rem">${fichesDe(c).map(f => `<li><a href="#/exercices/${f.id}"><b>${f.num} ${rendre(f.titre)}</b><span>${NOM_STATUT[statut(f.id)]}</span>${jauge(f.id)}</a></li>`).join("")}</ul>`).join("")}</div>`; };
+V.entrainement = z => { z.innerHTML = `<section class="bande nuit"><h1>S'entraîner</h1>${voies("h2")}</section><div class="page"><h2>Exercices par fiche</h2>${ouverts().map(c => `<h3 class="titre-chap">${titreChap(c)}</h3><ul class="liste-exos" style="margin-top:.8rem">${fichesDe(c).map(f => `<li><a href="#/exercices/${f.id}"><b>${f.num} ${rendre(f.titre)}</b><span>${NOM_STATUT[statut(f.id)]}</span>${jauge(f.id)}</a></li>`).join("")}</ul>`).join("")}</div>`; };
 const NIVEAUX = [["appliquer", "Appliquer"], ["chercher", "Chercher"], ["rediger", "Rédiger"]];
 V.exercices = (z, id, onglet, ex) => {
   const f = fiche(id); if (!f) return V.entrainement(z);
@@ -441,9 +479,9 @@ V.calcul = z => {
 const QUESTIONS_COURS = l => l.flatMap(f => f.blocs.filter(b => b.colle && visible(b)).map(b => ({ f, b })));
 let minuterie = null;
 V.colle = (z, id) => {
-  const der = S.colles.slice(-5).reverse(), chap = ouverts().find(c => c.id === id), l = chap ? fichesDe(chap) : FICHES(), lien = (v, t) => `<a class="btn mini" href="#/colle${v ? "/" + v : ""}"${(id || "") === v ? ' aria-current="true"' : ""}>${t}</a>`;
+  const der = S.colles.slice(-5).reverse(), chap = ouverts().find(c => c.id === id), l = chap ? fichesDe(chap) : FICHES().filter(f => f.chap.num), lien = (v, t) => `<a class="btn mini" href="#/colle${v ? "/" + v : ""}"${(id || "") === v ? ' aria-current="true"' : ""}>${t}</a>`;
   z.innerHTML = `<div class="page"><h1>Colle blanche</h1><p class="chapo">Une question de cours à énoncer et à démontrer au tableau ou sur une feuille, puis un exercice à rédiger. Compte une dizaine de minutes pour le cours et une vingtaine pour l'exercice. Parle à voix haute, comme devant un colleur.</p>
-    <nav class="prog-colle" aria-label="Programme de la colle"><span>Programme :</span>${lien("", "tous les chapitres")}${ouverts().map(c => lien(c.id, `${c.num}. ${c.nom}`)).join("")}</nav>
+    <nav class="prog-colle" aria-label="Programme de la colle"><span>Programme :</span>${lien("", "tous les chapitres")}${ouverts().map(c => lien(c.id, nomCourt(c))).join("")}</nav>
     <div class="actions"><button type="button" class="btn" id="tirer">Tirer un sujet</button></div>${der.length ? `<h2 class="titre-chap">Dernières colles</h2><ul class="liste-exos" style="margin-top:.8rem">${der.map(c => `<li style="padding:.8rem 0">${dateFr(c.j)} : cours ${c.c}/10, exercice ${c.e}/10</li>`).join("")}</ul>` : ""}</div>`;
   $("#tirer", z).onclick = () => {
     const r = Alea(graine()), q = r.choix(QUESTIONS_COURS(l)), ex = r.choix(l.flatMap(f => EXOS[f.id].rediger.filter(visible).map(x => ({ id: f.id, x })))), debut = Date.now();
@@ -469,7 +507,7 @@ V.colle = (z, id) => {
 /* ---------- Problème ---------- */
 const totalPb = p => p.parties.flatMap(a => a.questions).reduce((s, q) => s + q.pts, 0);
 function listeProblemes(z) {
-  z.innerHTML = `<div class="page"><h1>Problèmes</h1><p class="chapo">Des problèmes originaux, dans l'esprit des écrits. Prends le temps prévu, une feuille, et note-toi avec le barème.</p><ul class="liste-exos">${ouverts().flatMap(c => c.problemes.map(p => `<li><a href="#/probleme/${p.id}"><b>${rendre(p.titre)}</b><span>Chapitre ${c.num}, ${p.minutes} min</span><span>${S.pb[p.id] === undefined ? "À faire" : `Dernier total : ${String(S.pb[p.id]).replace(".", ",")}/${totalPb(p)}`}</span></a></li>`)).join("")}</ul></div>`;
+  z.innerHTML = `<div class="page"><h1>Problèmes</h1><p class="chapo">Des problèmes originaux, dans l'esprit des écrits. Prends le temps prévu, une feuille, et note-toi avec le barème.</p><ul class="liste-exos">${ouverts().flatMap(c => c.problemes.map(p => `<li><a href="#/probleme/${p.id}"><b>${rendre(p.titre)}</b><span>${c.num ? `Chapitre ${c.num}` : c.nom}, ${p.minutes} min</span><span>${S.pb[p.id] === undefined ? "À faire" : `Dernier total : ${String(S.pb[p.id]).replace(".", ",")}/${totalPb(p)}`}</span></a></li>`)).join("")}</ul></div>`;
 }
 V.probleme = (z, id) => {
   const p = tousOuverts().flatMap(c => c.problemes).find(x => x.id === id); if (!p) return listeProblemes(z);
@@ -495,7 +533,7 @@ V.carnet = z => {
   const j = Object.entries(S.calcul).sort().slice(-7);
   z.innerHTML = `<div class="page"><h1>Mon carnet</h1><p class="chapo">Une fiche est acquise après trois exercices réussis du premier coup, sans indice. Elle revient ensuite en révision après 2 jours, puis 7, puis 21.</p>
     ${dues().length ? `<div class="actions" style="margin:0 0 1.6rem"><a class="btn" href="#/revision">Réviser ${pluriel(dues().length, "fiche")}</a></div>` : ""}
-    <table class="carnet"><thead><tr><th scope="col">Fiche</th><th scope="col">État</th><th scope="col">Niveau</th><th scope="col">Exercices</th><th scope="col">Prochaine révision</th></tr></thead>${ouverts().map(c => `<tbody><tr class="chap-l"><th scope="rowgroup" colspan="5">Chapitre ${c.num}. ${c.nom}</th></tr>${fichesDe(c).map(f => { const s = S.f[f.id] || {}; return `<tr><th scope="row"><a href="#/fiche/${f.id}">${f.num} ${rendre(f.titre)}</a></th><td>${NOM_STATUT[statut(f.id)]}</td><td>${jauge(f.id)}</td><td>${s.n ? `${s.ok || 0} réussi${s.ok > 1 ? "s" : ""} sur ${s.n}` : "Aucun"}</td><td>${s.next ? (aReviser(f.id) ? "Aujourd'hui" : dateFr(s.next)) : ""}</td></tr>`; }).join("")}</tbody>`).join("")}</table>
+    <table class="carnet"><thead><tr><th scope="col">Fiche</th><th scope="col">État</th><th scope="col">Niveau</th><th scope="col">Exercices</th><th scope="col">Prochaine révision</th></tr></thead>${ouverts().map(c => `<tbody><tr class="chap-l"><th scope="rowgroup" colspan="5">${titreChap(c)}</th></tr>${fichesDe(c).map(f => { const s = S.f[f.id] || {}; return `<tr><th scope="row"><a href="#/fiche/${f.id}">${f.num} ${rendre(f.titre)}</a></th><td>${NOM_STATUT[statut(f.id)]}</td><td>${jauge(f.id)}</td><td>${s.n ? `${s.ok || 0} réussi${s.ok > 1 ? "s" : ""} sur ${s.n}` : "Aucun"}</td><td>${s.next ? (aReviser(f.id) ? "Aujourd'hui" : dateFr(s.next)) : ""}</td></tr>`; }).join("")}</tbody>`).join("")}</table>
     ${j.length ? `<section class="reglage"><h2>Calcul du jour</h2><p>${j.map(([d, v]) => `${dateFr(d)} : ${v}/6`).join(" · ")}</p></section>` : ""}
     <section class="reglage"><h2>Affichage</h2><label>Thème<select class="champ-f" id="theme"><option value="auto">Comme mon appareil</option><option value="clair">Clair</option><option value="sombre">Sombre</option></select></label></section>
     <section class="reglage"><h2>Sauvegarde</h2><p>Ta progression n'existe que dans ce navigateur. Télécharge-la pour la garder ou la reprendre sur un autre appareil.</p><div class="actions"><button type="button" class="btn secondaire" id="exporter">Télécharger</button><button type="button" class="btn secondaire" id="importer">Reprendre une sauvegarde</button><button type="button" class="btn lien" id="effacer">Tout effacer</button></div><input type="file" id="fichier" accept="application/json,.json" hidden><p id="info" role="status" style="margin-top:1rem"></p></section></div>`;
@@ -514,7 +552,7 @@ const nuit = matchMedia("(prefers-color-scheme: dark)");
 function poserTheme() { const t = S.theme === "auto" ? (nuit.matches ? "sombre" : "clair") : S.theme; document.documentElement.dataset.theme = t; const m = $('meta[name="theme-color"]'); if (m) m.content = t === "sombre" ? "#0F1624" : "#FFFFFF"; }
 nuit.addEventListener("change", poserTheme);
 const poserFiliere = () => $$(".filiere button").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === S.filiere));
-const RUBRIQUE = { "": "accueil", accueil: "accueil", fiches: "fiches", fiche: "fiches", entrainement: "entrainement", exercices: "entrainement", calcul: "entrainement", probleme: "entrainement", colle: "colle", carnet: "carnet", revision: "carnet" };
+const RUBRIQUE = { "": "accueil", accueil: "accueil", fiches: "fiches", fiche: "fiches", entrainement: "entrainement", exercices: "entrainement", calcul: "entrainement", probleme: "entrainement", colle: "colle", carnet: "carnet", revision: "carnet", ete: "fiches", point: "fiches" };
 /* Textes fixes des pages : pas de « ? » ni de « : » seul en début de ligne. */
 function collerPonctuation(z) { const w = document.createTreeWalker(z, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode; if (/ [?!:;»]/.test(n.data)) n.data = n.data.replace(/(\S) (?=[?!:;»](?:\s|$))/g, "$1\u00a0"); } }
 function aller() {

@@ -5,6 +5,9 @@ Aucun serveur, aucun compte, aucune donnée transmise : la progression reste dan
 
 ## Contenu
 
+- Chapitre 0, « Passerelle de l'été », entre la terminale et la prépa : neuf fiches de niveau terminale (fractions et racines ; algèbre ; équations ;
+  exponentielle et logarithme ; dérivation ; intégration ; trigonométrie ; lire une phrase mathématique ; rédiger), un test « Faire le point »
+  (`#/point`), un calendrier de quatre semaines (`#/ete`) et le problème « Plier une feuille douze fois ». Il est absent des colles « tous les chapitres ».
 - Chapitre 1, « Raisonnement et ensembles » : sept fiches (quantificateurs ; raisonnements ; récurrences ; ensembles ; applications ;
   bijections ; relations, pour MPSI et MP2I seulement), avec le problème « Deux ensembles infinis ont-ils toujours la même taille ? ».
 - Chapitre 2, « Calcul algébrique, trigonométrie » : huit fiches (sommes et produits ; sommes doubles ; binôme ; inégalités ; petits systèmes ;
@@ -81,6 +84,7 @@ Ajouter un chapitre : ses fichiers `cours-x.js`, `exos-x.js`, `problemes-x.js` (
 ## Vérifier et publier
 
     node tests/verifier.js 300     écriture, réponses, messages d'erreur, barèmes
+    node tests/numerique-ete.js 200    recalcule les réponses de la passerelle (chapitre 0)
     node tests/numerique.js 200    recalcule les réponses du chapitre 5 à partir des seuls énoncés
     node tests/numerique-raisonnement.js 200    même contrôle pour le chapitre 1
     node tests/numerique-calcul.js 200    même contrôle pour le chapitre 2 (environ une minute)

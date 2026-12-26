@@ -32,7 +32,7 @@ function vraiFaux(r, liste, dit = {}) {
   const [txt, vrai, pourquoi] = r.choix(liste);
   return {
     enonce: `Vrai ou faux ? <span class="affirmation">« ${txt} »</span>`,
-    attendu: { type: "qcm", choix: ["Vrai", "Faux"], valeur: vrai ? 0 : 1, erreurs: [er(vrai ? 1 : 0, vrai ? "Essaie de le démontrer : la définition suffit." : dit.faux || "Cherche un contre-exemple avec des suites simples.")] },
+    attendu: { type: "qcm", choix: ["Vrai", "Faux"], valeur: vrai ? 0 : 1, erreurs: [er(vrai ? 1 : 0, vrai ? dit.vrai || "Essaie de le démontrer : la définition suffit." : dit.faux || "Cherche un contre-exemple avec des suites simples.")] },
     indices: [dit.indice || "Teste l'affirmation sur des suites simples : constantes, alternées, qui tendent vers l'infini."],
     correction: (vrai ? "<strong>Vrai.</strong> " : "<strong>Faux.</strong> ") + pourquoi
   };

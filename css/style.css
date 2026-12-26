@@ -85,7 +85,7 @@ button * { pointer-events: none; }
 /* ---------- Accueil : la carte ---------- */
 .releve { position: relative; background: var(--relief0); overflow: hidden; border-bottom: 1px solid var(--trait); }
 .releve-texte { position: relative; z-index: 2; max-width: 46rem; width: fit-content; padding: clamp(2rem, 4vw, 3.8rem) var(--marge) 0; }
-.releve-texte > p { font-size: 1.125rem; max-width: 30em; margin: 1.2rem 0 0; }
+.releve-texte .btn.secondaire { background: var(--papier); } .releve-texte > p { font-size: 1.125rem; max-width: 30em; margin: 1.2rem 0 0; }
 .massif { position: relative; width: 100%; aspect-ratio: 1440 / 720; max-height: 800px; margin-top: -25.5rem; }
 .massif > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .r1 { fill: var(--relief1); } .r2 { fill: var(--relief2); } .r3 { fill: var(--relief3); } .r4 { fill: var(--relief4); }
@@ -236,6 +236,8 @@ math-field[readonly] { border-style: dashed; } math-field::part(menu-toggle) { d
 .svg-t { font: 400 14px var(--sans); fill: var(--encre); text-anchor: middle; dominant-baseline: central; } .svg-t.sel { fill: var(--sur-or); font-weight: 700; } .svg-t.tete { font-weight: 700; } .s-tresse3 { stroke: var(--lineaire); stroke-width: 2.4; fill: none; } .s-produit { stroke: var(--encre); stroke-width: 2.6; fill: none; }
 
 /* ---------- Exercices à rédiger, colle, problème ---------- */
+.semaines { list-style: none; margin: 1.6rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.6rem 2.2rem; } .semaines > li { border-top: 3px solid var(--analyse); padding-top: .9rem; } .semaines h3 { font: 700 1.05rem/1.35 var(--sans); letter-spacing: 0; } .semaines p { margin: .5rem 0 .8rem; }
+.semaines ul { list-style: none; margin: 0; padding: 0; } .semaines ul li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; align-items: baseline; border-top: 1px solid var(--filet); padding: .3rem 0; } .semaines ul a { display: inline-flex; align-items: center; min-height: 40px; } .semaines ul span { font-size: .85rem; color: var(--encre2); }
 .liste-exos { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--trait); } .liste-exos li { border-bottom: 1px solid var(--filet); }
 .liste-exos a { display: flex; flex-wrap: wrap; gap: .1rem 1.2rem; align-items: baseline; padding: 1rem 0; text-decoration: none; } .liste-exos a:hover b { text-decoration: underline; } .liste-exos b { font: 500 1.35rem/1.25 var(--serif); flex: 1 1 16rem; } .liste-exos span { font-size: .9rem; color: var(--encre2); }
 .sujet { font: 400 1.3rem/1.65 var(--serif); padding: clamp(1rem, 2.5vw, 1.8rem); border: 1px solid var(--trait); border-radius: 4px; }
