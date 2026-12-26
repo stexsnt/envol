@@ -43,6 +43,9 @@ Aucun serveur, aucun compte, aucune donnée transmise : la progression reste dan
   changement de base ; matrices semblables, avec la trace en MPSI et MP2I ; déterminant en taille 2 et 3 ; propriétés ; calcul, avec
   Vandermonde et la comatrice en MPSI et MP2I ; déterminant d'une famille, d'un endomorphisme ; groupe symétrique et signature, en MPSI et
   MP2I seulement), avec le problème « Compter les arbres d'un verger ».
+- Chapitre 14, « Intégration » : neuf fiches (fonctions en escalier ; intégrale d'une fonction continue ; intégrale nulle, symétries,
+  valeur moyenne ; sommes de Riemann ; rectangles et trapèzes ; lien entre intégrale et primitive ; formules de Taylor globales ;
+  suites d'intégrales ; fonctions à valeurs complexes). Continuité uniforme et fonctions continues par morceaux : MPSI et MP2I seulement.
 - Pour chaque fiche : exercices tirés au hasard (appliquer, chercher), exercices à rédiger avec barème, questions de colle. En plus, un calcul du jour.
 
 Programmes : BO spécial n° 1 du 11 février 2021. Une fiche ou un bloc marqué `mpsi: true` n'apparaît que dans la filière MPSI, MP2I.
@@ -75,6 +78,7 @@ Ajouter un chapitre : ses fichiers `cours-x.js`, `exos-x.js`, `problemes-x.js` (
     node tests/numerique-asymptotique.js 200    même contrôle pour le chapitre 11
     node tests/numerique-espaces.js 200    même contrôle pour le chapitre 12
     node tests/numerique-determinants.js 200    même contrôle pour le chapitre 13
+    node tests/numerique-integration.js 200     même contrôle pour le chapitre 14
 
 Chaque envoi sur `main` lance ces contrôles puis met le site en ligne (branche `gh-pages`).
 À chaque publication, augmenter le numéro de `CACHE` dans `sw.js`.
