@@ -285,7 +285,13 @@ math-field[readonly] { border-style: dashed; } math-field::part(menu-toggle) { d
 
 /* ---------- Écrans moyens et téléphone ---------- */
 @media (max-width: 1300px) { .massif { margin-top: 1rem; } .releve-texte { max-width: 46rem; } }
-@media (max-width: 1300px) and (min-width: 901px) { .massif { aspect-ratio: 1440 / 1000; margin-top: -9rem; } .sommet { font-size: .75rem; width: 7.4rem; margin-left: -3.7rem; } }
+/* Portable (ou affichage agrandi) : le texte partage le haut de la carte, au-dessus de la ligne d'algèbre, au lieu de la repousser vers le bas. */
+@media (max-width: 1300px) and (min-width: 901px) {
+  .releve-texte { position: absolute; top: 0; left: 0; max-width: calc(34vw + var(--marge)); padding: clamp(1.2rem, 2.2vw, 1.8rem) 0 0 var(--marge); }
+  .releve-texte h1 { font-size: 3.7vw; } .releve-texte > p { font-size: 1rem; line-height: 1.5; margin-top: .7rem; }
+  .massif { aspect-ratio: auto; height: clamp(650px, 53vw, 690px); margin-top: 0; } .sommet { font-size: .75rem; width: 8rem; margin-left: -4rem; }
+}
+@media (max-width: 1080px) and (min-width: 901px) { .massif { height: 780px; } .sommet { width: 7rem; margin-left: -3.5rem; } }
 @media (max-width: 900px) {
   :root { --bas: calc(62px + env(safe-area-inset-bottom)); }
   .menu { position: fixed; inset: auto 0 0 0; z-index: 25; justify-content: space-around; gap: 0; margin: 0; padding: 0 4px env(safe-area-inset-bottom); background: var(--papier); border-top: 1px solid var(--trait); }
