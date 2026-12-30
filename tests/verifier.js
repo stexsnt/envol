@@ -5,7 +5,7 @@
 // Usage : node tests/verifier.js 300   (code de sortie 1 en cas d'échec)
 const fs = require("fs"), path = require("path");
 const src = f => fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8");
-const CHAP = ["ete", "raisonnement", "calcul", "complexes", "techniques", "suites", "fonctions", "arithmetique", "structures", "matrices", "polynomes", "asymptotique", "espaces", "determinants", "integration", "denombrement", "probabilites", "prehilbertiens", "series", "deux-variables", "reduction", "polynomes-endo", "series2", "normes", "integrales2", "discretes", "suites-fonctions", "series-entieres", "euclidiens"], maj = c => c.toUpperCase().replace(/-/g, "_");
+const CHAP = ["ete", "raisonnement", "calcul", "complexes", "techniques", "suites", "fonctions", "arithmetique", "structures", "matrices", "polynomes", "asymptotique", "espaces", "determinants", "integration", "denombrement", "probabilites", "prehilbertiens", "series", "deux-variables", "reduction", "polynomes-endo", "series2", "normes", "integrales2", "discretes", "suites-fonctions", "series-entieres", "euclidiens", "parametre"], maj = c => c.toUpperCase().replace(/-/g, "_");
 const M = new Function(["moteur.js", "outils.js", ...CHAP.flatMap(c => [`cours-${c}.js`, `exos-${c}.js`, `problemes-${c}.js`])].map(src).join("\n") + `\nreturn { verifier, Alea, texBorne, CALCULS, COURS: [${CHAP.map(c => "...COURS_" + maj(c))}], EXOS: Object.assign({}, ${CHAP.map(c => "EXOS_" + maj(c))}), PB: [${CHAP.map(c => "...PROBLEMES_" + maj(c))}] };`)();
 const { verifier, Alea, texBorne, COURS, EXOS, CALCULS, PB } = M, N = +process.argv[2] || 300;
 let echecs = 0; const vus = new Set();
