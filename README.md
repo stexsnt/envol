@@ -97,6 +97,10 @@ Aucun serveur, aucun compte, aucune donnée transmise : la progression reste dan
   dérivation ; fonctions développables ; développements usuels ; équations différentielles ; calculs de sommes ; variable complexe), avec le problème
   « Découper un polygone en triangles ». En PT, continuité, primitive et dérivation terme à terme sont admises (blocs `fil: ["pt"]`). Les fonctions génératrices
   sont renvoyées au chapitre 30. Suffixe `-series-entieres`.
+- Chapitre 28, « Endomorphismes euclidiens » : dix fiches (isométries ; matrices orthogonales ; plan ; espace ; adjoint ; matrices symétriques et
+  autoadjoints ; théorème spectral ; changement d'axes ; autoadjoints positifs ; réduction des isométries), avec le problème « Le ballon de la mi-temps ».
+  MP : les dix ; PSI : huit (ni adjoint, ni réduction en dimension n) ; PC : sept (sans l'espace non plus) ; PT : sept (ni adjoint, ni positifs, ni réduction ;
+  matrices symétriques seulement, théorème spectral admis). Suffixe `-euclidiens`.
 - Pour chaque fiche : exercices tirés au hasard (appliquer, chercher), exercices à rédiger avec barème, questions de colle. En plus, un calcul du jour.
 
 Programmes : BO spécial n° 1 du 11 février 2021. Une fiche ou un bloc marqué `mpsi: true` n'apparaît que dans la filière MPSI, MP2I.
@@ -154,6 +158,7 @@ Ajouter un chapitre : ses fichiers `cours-x.js`, `exos-x.js`, `problemes-x.js` (
     node tests/numerique-discretes.js 100    même contrôle pour le chapitre 25
     node tests/numerique-suites-fonctions.js 100    même contrôle pour le chapitre 26
     node tests/numerique-series-entieres.js 100    même contrôle pour le chapitre 27
+    node tests/numerique-euclidiens.js 100    même contrôle pour le chapitre 28
 
 Chaque envoi sur `main` lance ces contrôles puis met le site en ligne (branche `gh-pages`).
 À chaque publication, augmenter le numéro de `CACHE` dans `sw.js`.
