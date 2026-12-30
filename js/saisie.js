@@ -45,7 +45,7 @@ const airMatrices = t => t.replace(/\\begin\{(pmatrix|array)\}[\s\S]*?\\end\{\1\
 const signeBorne = t => t.replace(/(^|[=(,\s]|\\(?:in|cap|cup|subset|times|mapsto|to)(?:\\,)?)\]-/g, "$1]{-}");
 function formule(latex, suite = "") {
   latex = signeBorne(latex);
-  latex = airMatrices(latex); latex = agrandirExposants(latex).replace(/\\dots(?![a-zA-Z])/g, "\\ldots").replace(/\\overline\s*([a-zA-Z])/g, "\\overline{$1}").replace(/\\overline(\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})/g, "\\mathord{\\overline$1}");   // MathLive colle les signes à la barre     // MathLive ne connaît pas \dots
+  latex = airMatrices(latex); latex = agrandirExposants(latex).replace(/\\dots(?![a-zA-Z])/g, "\\ldots").replace(/\\([bB]ig)\(/g, "\\mathopen{\\$1(}").replace(/\\([bB]ig)\)/g, "\\mathclose{\\$1)}").replace(/\\in(\\[bB]ig[[\]])/g, "\\in\\mathord{$1}").replace(/\\overline\s*([a-zA-Z])/g, "\\overline{$1}").replace(/\\overline(\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})/g, "\\mathord{\\overline$1}");   // MathLive colle les signes à la barre et aux grandes parenthèses     // MathLive ne connaît pas \dots
   if (!ML) return `<code>${esc(latex)}</code>`;
   try {
     const h = /\\(?:frac|binom|sum|prod|begin\{p?matrix\})(?![a-zA-Z])/.test(latex) ? " haute" : "";     // un peu d'air entre deux lignes de fractions

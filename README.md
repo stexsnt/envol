@@ -81,6 +81,10 @@ Aucun serveur, aucun compte, aucune donnée transmise : la progression reste dan
   suites ; comparer deux normes ; ouverts et fermés ; adhérence et densité ; continuité ; dimension finie) et trois réservées à MP et MPI
   (applications linéaires continues ; compacité ; connexité par arcs), avec le problème « Trois maisons, trois rendez-vous », accessible aux
   trois filières. Les fichiers portent le suffixe `-normes`.
+- Chapitre 24, « Intégrales généralisées » : neuf fiches, dont huit communes à toutes les filières (jusqu'à l'infini ; intervalle quelconque ; fonctions
+  positives ; fonctions intégrables ; étude borne par borne ; intégration par parties ; changement de variable ; intégrale de Gauss) et une réservée à MP et
+  MPI (intégration des relations de comparaison), avec le problème « La fin du monde était prévue pour le vendredi 13 novembre 2026 », accessible à toutes
+  les filières. Les fichiers portent le suffixe `-integrales2`.
 - Pour chaque fiche : exercices tirés au hasard (appliquer, chercher), exercices à rédiger avec barème, questions de colle. En plus, un calcul du jour.
 
 Programmes : BO spécial n° 1 du 11 février 2021. Une fiche ou un bloc marqué `mpsi: true` n'apparaît que dans la filière MPSI, MP2I.
@@ -134,6 +138,7 @@ Ajouter un chapitre : ses fichiers `cours-x.js`, `exos-x.js`, `problemes-x.js` (
     node tests/numerique-polynomes-endo.js 200    même contrôle pour le chapitre 21
     node tests/numerique-series2.js 100    même contrôle pour le chapitre 22
     node tests/numerique-normes.js 100     même contrôle pour le chapitre 23
+    node tests/numerique-integrales2.js 100    même contrôle pour le chapitre 24
 
 Chaque envoi sur `main` lance ces contrôles puis met le site en ligne (branche `gh-pages`).
 À chaque publication, augmenter le numéro de `CACHE` dans `sw.js`.
