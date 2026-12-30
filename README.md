@@ -110,6 +110,10 @@ Aucun serveur, aucun compte, aucune donnée transmise : la progression reste dan
 - Chapitre 31, « Groupes, anneaux, arithmétique » : dix fiches pour MP et MPI (sous-groupe engendré ; Z/nZ ; groupes cycliques ; ordre ; idéaux ;
   anneau Z/nZ ; théorème chinois ; indicatrice d'Euler ; idéaux de K[X] ; algèbres), avec le problème « 142857, le nombre qui tourne en rond ».
   Suffixe `-groupes`.
+- Chapitre 32, « Équations différentielles » : dix fiches (raccords ; théorème de Cauchy ; abaisser l'ordre ; changements de variable et séries ;
+  wronskien ; variation des constantes ; systèmes et diagonalisation ; systèmes linéaires ; exponentielle de matrice ; comportement des solutions),
+  avec le problème « Un quaker calcule la guerre ». MP et MPI : dix fiches ; PSI : cinq ; PT : quatre ; PC : deux.
+  Suffixe `-equations2`.
 - Pour chaque fiche : exercices tirés au hasard (appliquer, chercher), exercices à rédiger avec barème, questions de colle. En plus, un calcul du jour.
 
 Programmes : BO spécial n° 1 du 11 février 2021. Une fiche ou un bloc marqué `mpsi: true` n'apparaît que dans la filière MPSI, MP2I.
@@ -171,6 +175,7 @@ Ajouter un chapitre : ses fichiers `cours-x.js`, `exos-x.js`, `problemes-x.js` (
     node tests/numerique-parametre.js 100    même contrôle pour le chapitre 29
     node tests/numerique-esperance2.js 100    même contrôle pour le chapitre 30
     node tests/numerique-groupes.js 100    même contrôle pour le chapitre 31
+    node tests/numerique-equations2.js 100    même contrôle pour le chapitre 32
 
 Chaque envoi sur `main` lance ces contrôles puis met le site en ligne (branche `gh-pages`).
 À chaque publication, augmenter le numéro de `CACHE` dans `sw.js`.
