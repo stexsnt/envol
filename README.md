@@ -93,6 +93,10 @@ Aucun serveur, aucun compte, aucune donnée transmise : la progression reste dan
   intégrale et dérivée d'une limite ; convergence normale ; continuité, intégrale et dérivée d'une somme ; étude d'une fonction définie par une série) et une
   réservée à MP et MPI (approximation uniforme), avec le problème « De la parabole à la montagne ». Absent en PT. La convergence dominée est renvoyée au
   chapitre 29, les séries entières au chapitre 27. Suffixe `-suites-fonctions`.
+- Chapitre 27, « Séries entières » : dix fiches communes à toutes les filières (rayon ; calcul d'un rayon ; somme et produit ; continuité et primitives ;
+  dérivation ; fonctions développables ; développements usuels ; équations différentielles ; calculs de sommes ; variable complexe), avec le problème
+  « Découper un polygone en triangles ». En PT, continuité, primitive et dérivation terme à terme sont admises (blocs `fil: ["pt"]`). Les fonctions génératrices
+  sont renvoyées au chapitre 30. Suffixe `-series-entieres`.
 - Pour chaque fiche : exercices tirés au hasard (appliquer, chercher), exercices à rédiger avec barème, questions de colle. En plus, un calcul du jour.
 
 Programmes : BO spécial n° 1 du 11 février 2021. Une fiche ou un bloc marqué `mpsi: true` n'apparaît que dans la filière MPSI, MP2I.
@@ -149,6 +153,7 @@ Ajouter un chapitre : ses fichiers `cours-x.js`, `exos-x.js`, `problemes-x.js` (
     node tests/numerique-integrales2.js 100    même contrôle pour le chapitre 24
     node tests/numerique-discretes.js 100    même contrôle pour le chapitre 25
     node tests/numerique-suites-fonctions.js 100    même contrôle pour le chapitre 26
+    node tests/numerique-series-entieres.js 100    même contrôle pour le chapitre 27
 
 Chaque envoi sur `main` lance ces contrôles puis met le site en ligne (branche `gh-pages`).
 À chaque publication, augmenter le numéro de `CACHE` dans `sw.js`.
