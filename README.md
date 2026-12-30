@@ -85,6 +85,10 @@ Aucun serveur, aucun compte, aucune donnée transmise : la progression reste dan
   positives ; fonctions intégrables ; étude borne par borne ; intégration par parties ; changement de variable ; intégrale de Gauss) et une réservée à MP et
   MPI (intégration des relations de comparaison), avec le problème « La fin du monde était prévue pour le vendredi 13 novembre 2026 », accessible à toutes
   les filières. Les fichiers portent le suffixe `-integrales2`.
+- Chapitre 25, « Variables aléatoires discrètes » : neuf fiches communes à toutes les filières (ensembles dénombrables, sommes infinies ; espaces probabilisés ;
+  limites de probabilités ; conditionner avec une infinité de cas ; loi d'une variable discrète ; loi géométrique ; loi de Poisson ; couples et sommes ; variables
+  indépendantes, suites infinies), avec le problème « Un singe peut-il écrire « bananes » ? ». La démonstration de Cantor est réservée à MP et MPI, le bloc sur les
+  familles sommables n'apparaît pas en PT. L'espérance et les fonctions génératrices sont renvoyées au chapitre 30. Suffixe `-discretes`.
 - Pour chaque fiche : exercices tirés au hasard (appliquer, chercher), exercices à rédiger avec barème, questions de colle. En plus, un calcul du jour.
 
 Programmes : BO spécial n° 1 du 11 février 2021. Une fiche ou un bloc marqué `mpsi: true` n'apparaît que dans la filière MPSI, MP2I.
@@ -139,6 +143,7 @@ Ajouter un chapitre : ses fichiers `cours-x.js`, `exos-x.js`, `problemes-x.js` (
     node tests/numerique-series2.js 100    même contrôle pour le chapitre 22
     node tests/numerique-normes.js 100     même contrôle pour le chapitre 23
     node tests/numerique-integrales2.js 100    même contrôle pour le chapitre 24
+    node tests/numerique-discretes.js 100    même contrôle pour le chapitre 25
 
 Chaque envoi sur `main` lance ces contrôles puis met le site en ligne (branche `gh-pages`).
 À chaque publication, augmenter le numéro de `CACHE` dans `sw.js`.
