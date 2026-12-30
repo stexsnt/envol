@@ -195,7 +195,7 @@ const COURS_SUITES_FONCTIONS = [
     { type: "def", titre: "Petites vagues, grandes pentes", figure: "derivelimfig",
       texte: T`Soit $f_n(x)=\frac{\sin(n^2x)}{n}$. On a $\|f_n\|_\infty=\frac1n\to0$ : $(f_n)$ converge uniformément vers la fonction nulle sur $\mathbb{R}$. Pourtant, $f_n'(x)=n\cos(n^2x)$, et $f_n'(0)=n\to+\infty$.`,
       suite: T`La convergence uniforme des fonctions ne dit <strong>rien</strong> de leurs dérivées. L'hypothèse importante du théorème porte sur les $f_n'$.` },
-    { type: "thm", titre: "Limite de classe C¹", colle: T`le théorème de dérivation d'une limite, de classe $C^1$`,
+    { type: "thm", titre: T`Limite de classe $C^1$`, colle: T`le théorème de dérivation d'une limite, de classe $C^1$`,
       enonce: T`Soit $(f_n)$ une suite de fonctions de classe $C^1$ sur $I$. Si $(f_n)$ converge <strong>simplement</strong> vers $f$ sur $I$, et si $(f_n')$ converge <strong>uniformément sur tout segment</strong> de $I$ vers une fonction $g$, alors $f$ est de classe $C^1$ sur $I$ et $f'=g$.`,
       note: T`De plus, $(f_n)$ converge alors vers $f$ uniformément sur tout segment de $I$.`,
       demo: [
@@ -203,7 +203,7 @@ const COURS_SUITES_FONCTIONS = [
         [T`Fais tendre $n$ vers $+\infty$, à $x$ fixé.`, T`$f_n(x)\to f(x)$ et $f_n(a)\to f(a)$. L'intégrale, sur un segment, tend vers $\int_a^xg$.`, T`Soit $x\in I$ fixé. Par convergence simple, $f_n(x)\to f(x)$ et $f_n(a)\to f(a)$. Sur le segment d'extrémités $a$ et $x$, $(f_n')$ converge uniformément vers $g$, qui est donc continue, et $\int_a^xf_n'\to\int_a^xg$.`],
         [T`Conclus.`, T`$f(x)=f(a)+\int_a^xg(t)\,\mathrm{d}t$, avec $g$ continue : $f$ est de classe $C^1$ et $f'=g$.`, T`Donc $f(x)=f(a)+\int_a^xg(t)\,\mathrm{d}t$ pour tout $x\in I$. Comme $g$ est continue sur $I$, $f$ est de classe $C^1$ et $f'=g$.`]
       ] },
-    { type: "thm", titre: "Limite de classe C^k", colle: T`l'extension aux fonctions de classe $C^k$`,
+    { type: "thm", titre: T`Limite de classe $C^k$`, colle: T`l'extension aux fonctions de classe $C^k$`,
       enonce: T`Soit $k\geqslant1$ et $(f_n)$ une suite de fonctions de classe $C^k$ sur $I$. Si, pour tout $j\leqslant k-1$, la suite $\big(f_n^{(j)}\big)$ converge simplement sur $I$, et si $\big(f_n^{(k)}\big)$ converge uniformément sur tout segment de $I$, alors la limite $f$ est de classe $C^k$, et $f^{(j)}$ est la limite de $\big(f_n^{(j)}\big)$ pour tout $j\leqslant k$.`,
       demo: [
         [T`À quelle suite appliquer d'abord le théorème précédent ?`, T`À $\big(f_n^{(k-1)}\big)$ : elle converge simplement, et ses dérivées convergent uniformément sur tout segment.`, T`On raisonne par récurrence sur $k$. Le cas $k=1$ est le théorème précédent. Supposons le résultat vrai au rang $k-1\geqslant1$. On note $g$ la limite simple de $\big(f_n^{(k-1)}\big)$. Ses dérivées $f_n^{(k)}$ convergent uniformément sur tout segment : $g$ est de classe $C^1$, et $g'$ est la limite des $f_n^{(k)}$.`],
