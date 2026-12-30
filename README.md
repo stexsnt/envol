@@ -114,6 +114,10 @@ Aucun serveur, aucun compte, aucune donnée transmise : la progression reste dan
   wronskien ; variation des constantes ; systèmes et diagonalisation ; systèmes linéaires ; exponentielle de matrice ; comportement des solutions),
   avec le problème « Un quaker calcule la guerre ». MP et MPI : dix fiches ; PSI : cinq ; PT : quatre ; PC : deux.
   Suffixe `-equations2`.
+- Chapitre 33, « Calcul différentiel, optimisation » : dix fiches (différentielle ; matrice jacobienne ; suivre un gradient ; dérivées d'ordre 2 ;
+  équations aux dérivées partielles ; courbes et surfaces ; matrice hessienne ; nature d'un point critique ; extremums globaux ; contrainte),
+  avec le problème « La grenouille volante ». MP et MPI : dix fiches ; PSI : sept ; PC et PT : six. Dernier chapitre de deuxième année.
+  Suffixe `-differentiel`.
 - Pour chaque fiche : exercices tirés au hasard (appliquer, chercher), exercices à rédiger avec barème, questions de colle. En plus, un calcul du jour.
 
 Programmes : BO spécial n° 1 du 11 février 2021. Une fiche ou un bloc marqué `mpsi: true` n'apparaît que dans la filière MPSI, MP2I.
@@ -176,6 +180,7 @@ Ajouter un chapitre : ses fichiers `cours-x.js`, `exos-x.js`, `problemes-x.js` (
     node tests/numerique-esperance2.js 100    même contrôle pour le chapitre 30
     node tests/numerique-groupes.js 100    même contrôle pour le chapitre 31
     node tests/numerique-equations2.js 100    même contrôle pour le chapitre 32
+    node tests/numerique-differentiel.js 100    même contrôle pour le chapitre 33
 
 Chaque envoi sur `main` lance ces contrôles puis met le site en ligne (branche `gh-pages`).
 À chaque publication, augmenter le numéro de `CACHE` dans `sw.js`.
